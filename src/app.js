@@ -10,7 +10,7 @@ const swaggerUi = require('swagger-ui-express');
 const { pool } = require('./config/db');
 const { buildSpec } = require('./config/swagger');
 const resources = require('./config/resources');
-const { globalLimiter, writeLimiter } = require('./middleware/rateLimit');
+const { globalLimiter, writeLimiter, strictLimiter } = require('./middleware/rateLimit');
 const { idempotency } = require('./middleware/idempotency');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const { buildResourceRoutes } = require('./routes/resources');
@@ -78,7 +78,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(spec, { explorer: true }))
 app.use('/api', globalLimiter, writeLimiter);
 app.use('/api/v1', idempotency);
 app.use('/api/v1/saldo', saldoRouter);
-app.use('/api/v1/document-counter', counterRouter);
+app.use('/api/v1/document-counter', strictLimiter, counterRouter);
 app.use('/api/v1', buildResourceRoutes());
 
 app.use(notFound);
