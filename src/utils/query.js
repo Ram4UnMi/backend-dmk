@@ -2,24 +2,29 @@ const { ApiError } = require('./http');
 
 const RESERVED = new Set(['page', 'limit', 'sort', 'order', 'q', 'include']);
 const OPS = { gte: '>=', lte: '<=', gt: '>', lt: '<', ne: '<>', like: 'LIKE' };
+const DECIMAL = /^-?\d+(\.\d+)?$/;
+
+function invalid(field, message) {
+  return new ApiError(422, 'VALIDATION_ERROR', 'Validasi gagal.', [{ field: field.name, message }]);
+}
 
 function coerce(field, value) {
   if (value === null || value === undefined || value === '') return value;
   switch (field.type) {
     case 'integer': {
       const n = Number(value);
-      if (!Number.isInteger(n)) throw new ApiError(422, 'VALIDATION_ERROR', `Field ${field.name} harus bilangan bulat.`);
+      if (!Number.isInteger(n)) throw invalid(field, 'harus bilangan bulat');
       return n;
     }
     case 'decimal': {
-      const n = Number(value);
-      if (!Number.isFinite(n)) throw new ApiError(422, 'VALIDATION_ERROR', `Field ${field.name} harus angka.`);
-      return n;
+      const s = String(value);
+      if (!DECIMAL.test(s)) throw invalid(field, 'harus angka desimal, contoh "1500000.50"');
+      return s;
     }
     case 'boolean': {
       if (value === true || value === 1 || value === '1' || value === 'true') return 1;
       if (value === false || value === 0 || value === '0' || value === 'false') return 0;
-      throw new ApiError(422, 'VALIDATION_ERROR', `Field ${field.name} harus boolean (true/false).`);
+      throw invalid(field, 'harus boolean (true/false)');
     }
     default:
       return value;
@@ -27,27 +32,33 @@ function coerce(field, value) {
 }
 
 /** Ambil hanya field yang dikenal dari body, coerce tipenya, cek required. */
-function pickFields(resource, body, { partial = false } = {}) {
+function pickFields(resource, body, { partial = false, ubah = false } = {}) {
   const out = {};
   const errors = [];
   for (const field of resource.fields) {
-    if (field.auto) continue;
+    if (field.auto || field.server || (ubah && field.immutable)) continue;
     const has = Object.prototype.hasOwnProperty.call(body, field.name);
     if (!has) {
-      if (!partial && field.required) errors.push(`${field.name} wajib diisi`);
+      if (!partial && field.required) errors.push({ field: field.name, message: 'wajib diisi' });
       continue;
     }
     const v = body[field.name];
     if (v === null) {
-      if (field.required && !partial) { errors.push(`${field.name} tidak boleh kosong`); continue; }
+      if (field.required && !partial) { errors.push({ field: field.name, message: 'tidak boleh kosong' }); continue; }
       out[field.name] = null;
       continue;
     }
     if (field.enum && !field.enum.includes(String(v))) {
-      errors.push(`${field.name} harus salah satu dari: ${field.enum.join(', ')}`);
+      errors.push({ field: field.name, message: `harus salah satu dari: ${field.enum.join(', ')}` });
       continue;
     }
-    try { out[field.name] = coerce(field, v); } catch (e) { errors.push(e.message); }
+    try { out[field.name] = coerce(field, v); } catch (e) { errors.push(...e.details); continue; }
+    if (field.name.endsWith('_persen') && !(Number(out[field.name]) >= 0 && Number(out[field.name]) <= 100)) {
+      errors.push({ field: field.name, message: 'harus 0 sampai 100' });
+    }
+    if (resource.module === 'rates' && field.type === 'decimal' && Number(out[field.name]) < 0) {
+      errors.push({ field: field.name, message: 'tidak boleh negatif' });
+    }
   }
   if (errors.length) throw new ApiError(422, 'VALIDATION_ERROR', 'Validasi gagal.', errors);
   return out;
@@ -65,10 +76,12 @@ function parsePagination(query) {
 }
 
 /** Bangun klausa WHERE dari query string: filter exact, operator __gte/__lte/__gt/__lt/__ne/__like, dan pencarian q. */
+const kolomTerbuka = (resource) => resource.fields.filter((f) => !(resource.sensitive || []).includes(f.name));
+
 function buildWhere(resource, query) {
   const clauses = [];
   const params = [];
-  const fieldMap = new Map(resource.fields.map((f) => [f.name, f]));
+  const fieldMap = new Map(kolomTerbuka(resource).map((f) => [f.name, f]));
   for (const [key, raw] of Object.entries(query)) {
     if (RESERVED.has(key)) continue;
     let fieldName = key;
@@ -81,16 +94,17 @@ function buildWhere(resource, query) {
     clauses.push(`\`${fieldName}\` ${op} ?`);
     params.push(value);
   }
-  if (query.q && resource.searchable.length) {
+  const cari = resource.searchable.filter((c) => fieldMap.has(c));
+  if (query.q && cari.length) {
     const like = `%${query.q}%`;
-    clauses.push('(' + resource.searchable.map((c) => `\`${c}\` LIKE ?`).join(' OR ') + ')');
-    for (let i = 0; i < resource.searchable.length; i++) params.push(like);
+    clauses.push('(' + cari.map((c) => `\`${c}\` LIKE ?`).join(' OR ') + ')');
+    for (let i = 0; i < cari.length; i++) params.push(like);
   }
   return { where: clauses.length ? ' WHERE ' + clauses.join(' AND ') : '', params };
 }
 
 function buildOrder(resource, query) {
-  const names = new Set(resource.fields.map((f) => f.name));
+  const names = new Set(kolomTerbuka(resource).map((f) => f.name));
   const pkCols = !resource.pk ? [] : (Array.isArray(resource.pk) ? resource.pk : [resource.pk]);
   const sort = names.has(query.sort) ? query.sort : pkCols[0];
   const dir = String(query.order || 'asc').toLowerCase() === 'desc' ? 'DESC' : 'ASC';

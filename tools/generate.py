@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Generate Express resource config + file database gabungan dari skema
-   MySQL resmi atasan: ~/workspace/user/files/dmk_schema.sql
-   (di proyek tersimpan sebagai database/dmk_schema.sql).
-   Run: python3 tools/generate.py"""
+   MySQL resmi atasan: database/dmk_schema.sql
+   Run: python tools/generate.py"""
 import re, json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = Path.home() / "workspace/user/files/dmk_schema.sql"
-raw = SRC.read_text()
+SRC = ROOT / "database/dmk_schema.sql"
+raw = SRC.read_text(encoding="utf-8")
 
 # ---------- modul dari header seksi skema ----------
 SECTION_MODULE = {
@@ -72,7 +71,7 @@ for m in re.finditer(r"CREATE TABLE (\w+) \((.*?)\n\) ENGINE", sql, re.S):
             continue
         if item.startswith(("UNIQUE", "KEY", "INDEX", "CHECK", "FULLTEXT")):
             continue
-        cm = re.match(r"`?(\w+)`?\s+(BIGINT|INT|SMALLINT|TINYINT|DECIMAL|VARCHAR|CHAR|TEXT|DATETIME|TIMESTAMP|DATE|TIME|ENUM)\s*(\((?:[^()]|\([^()]*\))*\))?(.*)$", item, re.S)
+        cm = re.match(r"`?(\w+)`?\s+(BIGINT|INT|SMALLINT|TINYINT|DECIMAL|VARCHAR|CHAR|TEXT|DATETIME|TIMESTAMP|DATE|TIME|ENUM|JSON)\s*(\((?:[^()]|\([^()]*\))*\))?(.*)$", item, re.S)
         if not cm:
             print("SKIP:", name, item[:70]); continue
         col, typ, args, rest = cm.group(1), cm.group(2), cm.group(3) or "", cm.group(4) or ""
@@ -114,8 +113,11 @@ def js_type(c):
     return "string"
 
 # relasi anak: FK ke parent + nama diawali nama parent + '_' + PK parent tunggal
+BUKAN_ANAK = {"akun_saldo_awal", "akun_eliminasi"}
 children_of = {n: [] for n in order}
 for child_name in order:
+    if child_name in BUKAN_ANAK:
+        continue
     ct = tables[child_name]
     for col, fk in ct["fks"].items():
         parent = fk["ref_table"]
@@ -128,8 +130,38 @@ for child_name in order:
         key = child_name[len(parent) + 1:]
         children_of[parent].append({"key": key, "table": child_name, "fk": col})
 
+SERVER_FIELDS = {"created_at", "updated_at", "created_by", "updated_by"}
+SERVER_FIELDS_BY_TABLE = {
+    "app_user": {"failed_login_count", "locked_until", "last_login_at", "password_changed_at"},
+    "konsumen": {"kode", "saldo_awal_deposit"},
+    "vendor": {"kode"}, "vendor_ra": {"kode"}, "port": {"kode"}, "group_maskapai": {"kode"},
+    "maskapai": {"kode"}, "jenis_specific_cargo": {"kode"},
+    "akun": {"normal_balance", "statement", "level", "is_postable"},
+    "checklist_incoming": {"tt_incoming_id"},
+}
+IMMUTABLE_BY_TABLE = {
+    "akun": {"no_akun", "parent_id", "tipe_akun"},
+}
+READ_ONLY_TABLES = {
+    "document_counter",
+    "promo_maskapai", "promo_maskapai_kota",
+    "stok_smu_batch", "stok_smu", "tt_outgoing", "tt_outgoing_barang", "tt_outgoing_biaya",
+    "tt_outgoing_checklist", "tt_outgoing_warehouse", "tt_incoming", "tt_incoming_smu",
+    "pembayaran_tunai", "pembayaran_tunai_detail", "penagihan", "penagihan_detail", "penagihan_detail_biaya",
+    "penagihan_koreksi", "penagihan_koreksi_detail", "pembayaran", "pembayaran_rincian", "pembayaran_detail",
+    "deposit", "checklist_maskapai", "checklist_do",
+    "periode_akuntansi", "jurnal", "jurnal_detail", "rekonsiliasi_bank", "rekonsiliasi_bank_detail",
+    "attendance", "approval_request",
+    "app_user", "menu", "aksi", "menu_aksi", "role_permission", "user_port_access",
+}
+INTERNAL_TABLES = {"auth_refresh_token", "audit_log"}
+missing = (READ_ONLY_TABLES | INTERNAL_TABLES | BUKAN_ANAK | set(SERVER_FIELDS_BY_TABLE) | set(IMMUTABLE_BY_TABLE)) - set(tables)
+assert not missing, f"tabel tidak ada di skema: {missing}"
+
 resources = []
 for n in order:
+    if n in INTERNAL_TABLES:
+        continue
     t = tables[n]
     sec_num, sec_label = table_section.get(n, (0, ""))
     fields = []
@@ -137,10 +169,16 @@ for n in order:
         f = {"name": c["name"], "type": js_type(c),
              "required": bool(c["not_null"] and not c["auto"] and not c["has_default"]),
              "auto": c["auto"], "pk": c["name"] in t["pk"]}
+        if c["name"] in SERVER_FIELDS or c["name"] in SERVER_FIELDS_BY_TABLE.get(n, set()):
+            f["server"] = True
+        if c["name"] in IMMUTABLE_BY_TABLE.get(n, set()):
+            f["immutable"] = True
         if c.get("fk"):
             f["fk"] = c["fk"]
         if c["enum"]:
             f["enum"] = c["enum"]
+        if not (c["not_null"] or c["name"] in t["pk"] or c["auto"]):
+            f["nullable"] = True
         fields.append(f)
     r = {
         "slug": n.replace("_", "-"), "table": n,
@@ -151,14 +189,16 @@ for n in order:
         "searchable": [c["name"] for c in t["columns"] if js_type(c) == "string" and c["mysql_type"] != "TEXT"],
         "children": sorted(children_of[n], key=lambda x: x["key"]),
     }
-    sens = [c["name"] for c in t["columns"] if c["name"] in ("password_hash", "password_legacy")]
+    if n in READ_ONLY_TABLES:
+        r["readOnly"] = True
+    sens = [c["name"] for c in t["columns"] if c["name"] == "password_hash"]
     if sens:
         r["sensitive"] = sens
     resources.append(r)
 
 js = "// AUTO-GENERATED oleh tools/generate.py dari database/dmk_schema.sql — jangan edit manual.\n"
 js += "module.exports = " + json.dumps(resources, indent=1) + ";\n"
-(ROOT / "src/config/resources.js").write_text(js)
+(ROOT / "src/config/resources.js").write_text(js, encoding="utf-8")
 n_children = sum(len(r["children"]) for r in resources)
 print(f"wrote src/config/resources.js ({len(resources)} resources, {n_children} relasi anak)")
 
@@ -166,7 +206,7 @@ print(f"wrote src/config/resources.js ({len(resources)} resources, {n_children} 
 combined = """-- =====================================================================
 -- DMK ERP - FILE IMPOR DATABASE (MySQL 8.0+ / MariaDB 10.4+)
 -- Isi: skema resmi dari atasan (dmk_schema.sql, apa adanya)
---      + tabel backend idempotency_keys.
+--      + tabel backend idempotency_keys + data awal (data_awal.sql).
 -- Impor file ini saja sudah cukup (database dmk_erp dibuat otomatis).
 -- =====================================================================
 CREATE DATABASE IF NOT EXISTS dmk_erp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -194,6 +234,7 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
     KEY idx_idem_expires (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 """
-(ROOT / "database/dmk_erp_mysql.sql").write_text(combined)
-(ROOT / "database/dmk_schema.sql").write_text(raw)
+combined += "\n" + (ROOT / "database/data_awal.sql").read_text(encoding="utf-8")
+(ROOT / "database/dmk_erp_mysql.sql").write_text(combined, encoding="utf-8")
+(ROOT / "database/dmk_schema.sql").write_text(raw, encoding="utf-8")
 print("wrote database/dmk_erp_mysql.sql + database/dmk_schema.sql")

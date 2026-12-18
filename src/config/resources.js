@@ -33,7 +33,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_aktif",
@@ -47,14 +48,17 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -83,7 +87,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "fk": "kota",
+    "nullable": true
    },
    {
     "name": "kode",
@@ -111,14 +116,17 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -160,14 +168,16 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "alamat",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_aktif",
@@ -175,6 +185,15 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -203,7 +222,8 @@ module.exports = [
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "inisial",
@@ -229,7 +249,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "port"
+    "fk": "port",
+    "nullable": true
    },
    {
     "name": "company_id",
@@ -237,7 +258,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "company"
+    "fk": "company",
+    "nullable": true
    },
    {
     "name": "nama",
@@ -251,71 +273,80 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
-    "name": "kota_id",
-    "type": "integer",
+    "name": "kota",
+    "type": "string",
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "nullable": true
    },
    {
     "name": "telp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "fax",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "kontak_person",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "email",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp1",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp2",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "lat",
     "type": "decimal",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "lng",
     "type": "decimal",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "radius_m",
@@ -323,6 +354,18 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false
+   },
+   {
+    "name": "zona_waktu",
+    "type": "string",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "enum": [
+     "Asia/Jakarta",
+     "Asia/Makassar",
+     "Asia/Jayapura"
+    ]
    },
    {
     "name": "is_aktif",
@@ -336,14 +379,17 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -351,12 +397,14 @@ module.exports = [
    "inisial",
    "kategori",
    "nama",
+   "kota",
    "telp",
    "fax",
    "kontak_person",
    "email",
    "no_hp1",
-   "no_hp2"
+   "no_hp2",
+   "zona_waktu"
   ],
   "children": []
  },
@@ -402,49 +450,56 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "employee"
+    "fk": "employee",
+    "nullable": true
    },
    {
     "name": "jabatan",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "email",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tgl_masuk",
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tgl_keluar",
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "foto_path",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_aktif",
@@ -458,14 +513,17 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -512,7 +570,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "menu"
+    "fk": "menu",
+    "nullable": true
    },
    {
     "name": "modul",
@@ -541,7 +600,14 @@ module.exports = [
    "nama",
    "modul"
   ],
-  "children": []
+  "children": [
+   {
+    "key": "aksi",
+    "table": "menu_aksi",
+    "fk": "menu_id"
+   }
+  ],
+  "readOnly": true
  },
  {
   "slug": "aksi",
@@ -576,7 +642,41 @@ module.exports = [
    "kode",
    "nama"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
+ },
+ {
+  "slug": "menu-aksi",
+  "table": "menu_aksi",
+  "module": "sistem",
+  "section": "SISTEM, LOKASI, PENGGUNA",
+  "pk": [
+   "menu_id",
+   "aksi_kode"
+  ],
+  "fields": [
+   {
+    "name": "menu_id",
+    "type": "integer",
+    "required": true,
+    "auto": false,
+    "pk": true,
+    "fk": "menu"
+   },
+   {
+    "name": "aksi_kode",
+    "type": "string",
+    "required": true,
+    "auto": false,
+    "pk": true,
+    "fk": "aksi"
+   }
+  ],
+  "searchable": [
+   "aksi_kode"
+  ],
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "app-role",
@@ -611,7 +711,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_aktif",
@@ -625,14 +726,17 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -680,7 +784,8 @@ module.exports = [
   "searchable": [
    "aksi_kode"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "app-user",
@@ -702,7 +807,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "employee"
+    "fk": "employee",
+    "nullable": true
    },
    {
     "name": "role_id",
@@ -710,7 +816,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_role"
+    "fk": "app_role",
+    "nullable": true
    },
    {
     "name": "username",
@@ -727,18 +834,13 @@ module.exports = [
     "pk": false
    },
    {
-    "name": "password_legacy",
-    "type": "string",
-    "required": false,
-    "auto": false,
-    "pk": false
-   },
-   {
     "name": "password_changed_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "must_change_password",
@@ -752,14 +854,17 @@ module.exports = [
     "type": "integer",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "locked_until",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "port_id",
@@ -788,32 +893,36 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
    "username",
-   "password_hash",
-   "password_legacy"
+   "password_hash"
   ],
   "children": [],
+  "readOnly": true,
   "sensitive": [
-   "password_hash",
-   "password_legacy"
+   "password_hash"
   ]
  },
  {
@@ -844,7 +953,8 @@ module.exports = [
    }
   ],
   "searchable": [],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "document-counter",
@@ -894,14 +1004,16 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    }
   ],
   "searchable": [
    "doc_type",
    "periode_key"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "jenis-specific-cargo",
@@ -922,7 +1034,8 @@ module.exports = [
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "nama",
@@ -937,6 +1050,15 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -964,7 +1086,8 @@ module.exports = [
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "nama",
@@ -978,7 +1101,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tipe_deposit",
@@ -990,7 +1114,8 @@ module.exports = [
      "TANPA_DEPOSIT",
      "DEPOSIT_PENAGIHAN",
      "DEPOSIT_CHECKLIST"
-    ]
+    ],
+    "nullable": true
    },
    {
     "name": "beli_dari_vendor",
@@ -1025,14 +1150,17 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -1062,7 +1190,8 @@ module.exports = [
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "port_id",
@@ -1092,18 +1221,55 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "format_smu",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "fs_berat_minim_kg",
     "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false
+   },
+   {
+    "name": "pembulatan_berat_volume",
+    "type": "string",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "enum": [
+     "ROUND_UP",
+     "ROUND_DOWN",
+     "ROUND_HALF"
+    ],
+    "nullable": true
+   },
+   {
+    "name": "penghitungan_surcharge",
+    "type": "string",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "nullable": true
+   },
+   {
+    "name": "berat_minim_kg",
+    "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false
+   },
+   {
+    "name": "tipe_hitung_smu_per_kg",
+    "type": "integer",
     "required": false,
     "auto": false,
     "pk": false
@@ -1120,23 +1286,33 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
    "kode",
    "nama",
    "tampilan_report",
-   "format_smu"
+   "format_smu",
+   "pembulatan_berat_volume",
+   "penghitungan_surcharge"
   ],
   "children": [
+   {
+    "key": "berat_minim_khusus",
+    "table": "maskapai_berat_minim_khusus",
+    "fk": "maskapai_id"
+   },
    {
     "key": "ketentuan",
     "table": "maskapai_ketentuan",
@@ -1212,45 +1388,10 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false
-   },
-   {
-    "name": "pembulatan_berat_volume",
-    "type": "string",
-    "required": false,
-    "auto": false,
-    "pk": false,
-    "enum": [
-     "ROUND_UP",
-     "ROUND_DOWN",
-     "ROUND_HALF"
-    ]
-   },
-   {
-    "name": "penghitungan_surcharge",
-    "type": "string",
-    "required": false,
-    "auto": false,
-    "pk": false
-   },
-   {
-    "name": "berat_minim_kg",
-    "type": "decimal",
-    "required": false,
-    "auto": false,
-    "pk": false
-   },
-   {
-    "name": "tipe_hitung_smu_per_kg",
-    "type": "integer",
-    "required": false,
-    "auto": false,
-    "pk": false
    }
   ],
   "searchable": [
-   "jenis",
-   "pembulatan_berat_volume",
-   "penghitungan_surcharge"
+   "jenis"
   ],
   "children": []
  },
@@ -1269,12 +1410,12 @@ module.exports = [
     "pk": true
    },
    {
-    "name": "ketentuan_id",
+    "name": "maskapai_id",
     "type": "integer",
     "required": true,
     "auto": false,
     "pk": false,
-    "fk": "maskapai_ketentuan"
+    "fk": "maskapai"
    },
    {
     "name": "kota_id",
@@ -1451,7 +1592,8 @@ module.exports = [
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "port_id",
@@ -1473,71 +1615,80 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "alamat",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
-    "name": "kota_id",
-    "type": "integer",
+    "name": "kota",
+    "type": "string",
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "nullable": true
    },
    {
     "name": "telp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "fax",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "kontak_person",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "email",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp1",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp2",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tipe_konsumen",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "kena_harga_minim_outgoing",
@@ -1551,14 +1702,16 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tampilan_biaya_dok_wh",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "cetak_tt_incoming",
@@ -1590,7 +1743,8 @@ module.exports = [
     "enum": [
      "RINCI",
      "GLOBAL"
-    ]
+    ],
+    "nullable": true
    },
    {
     "name": "batas_max_piutang",
@@ -1600,18 +1754,24 @@ module.exports = [
     "pk": false
    },
    {
-    "name": "ppn_persen",
-    "type": "decimal",
+    "name": "ppn_kategori",
+    "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "enum": [
+     "TIDAK_ADA",
+     "BESARAN_TERTENTU",
+     "UMUM"
+    ]
    },
    {
     "name": "perhitungan_ppn_outgoing",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pph_handling_mode",
@@ -1626,18 +1786,12 @@ module.exports = [
     ]
    },
    {
-    "name": "pph_handling_persen",
-    "type": "decimal",
-    "required": false,
-    "auto": false,
-    "pk": false
-   },
-   {
     "name": "perhitungan_pph_outgoing",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "update_ra_sesuai_vendor",
@@ -1658,11 +1812,12 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
-    "name": "pph_incoming_persen",
-    "type": "decimal",
+    "name": "potong_pph_incoming",
+    "type": "boolean",
     "required": false,
     "auto": false,
     "pk": false
@@ -1721,7 +1876,8 @@ module.exports = [
     "type": "decimal",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "handling_outgoing_persen",
@@ -1746,28 +1902,32 @@ module.exports = [
     "enum": [
      "NPWP",
      "KTP"
-    ]
+    ],
+    "nullable": true
    },
    {
     "name": "pajak_id_nomor",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pajak_nama",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pajak_alamat",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_aktif",
@@ -1781,20 +1941,24 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
    "kode",
    "nama",
    "nama_tagihan",
+   "kota",
    "telp",
    "fax",
    "kontak_person",
@@ -1805,6 +1969,7 @@ module.exports = [
    "tampilan_tt_outgoing",
    "tampilan_biaya_dok_wh",
    "input_berat",
+   "ppn_kategori",
    "perhitungan_ppn_outgoing",
    "pph_handling_mode",
    "perhitungan_pph_outgoing",
@@ -1881,7 +2046,8 @@ module.exports = [
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "port_id",
@@ -1903,64 +2069,76 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
-    "name": "kota_id",
-    "type": "integer",
+    "name": "kota",
+    "type": "string",
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "nullable": true
    },
    {
     "name": "telp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "fax",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "kontak_person",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "email",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp1",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp2",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
-    "name": "ppn_persen",
-    "type": "decimal",
+    "name": "ppn_kategori",
+    "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "enum": [
+     "TIDAK_ADA",
+     "BESARAN_TERTENTU",
+     "UMUM"
+    ]
    },
    {
     "name": "is_aktif",
@@ -1974,25 +2152,30 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
    "kode",
    "nama",
+   "kota",
    "telp",
    "fax",
    "kontak_person",
    "email",
    "no_hp1",
-   "no_hp2"
+   "no_hp2",
+   "ppn_kategori"
   ],
   "children": []
  },
@@ -2015,7 +2198,8 @@ module.exports = [
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "port_id",
@@ -2037,57 +2221,64 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
-    "name": "kota_id",
-    "type": "integer",
+    "name": "kota",
+    "type": "string",
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "nullable": true
    },
    {
     "name": "telp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "fax",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "kontak_person",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "email",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp1",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_hp2",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_aktif",
@@ -2101,19 +2292,23 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
    "kode",
    "nama",
+   "kota",
    "telp",
    "fax",
    "kontak_person",
@@ -2142,7 +2337,8 @@ module.exports = [
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "immutable": true
    },
    {
     "name": "nama",
@@ -2157,56 +2353,49 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "akun"
+    "immutable": true,
+    "fk": "akun",
+    "nullable": true
    },
    {
     "name": "tipe_akun",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "immutable": true
    },
    {
     "name": "normal_balance",
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "statement",
     "type": "string",
     "required": true,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "level",
     "type": "integer",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "is_postable",
     "type": "boolean",
     "required": false,
     "auto": false,
-    "pk": false
-   },
-   {
-    "name": "is_kas",
-    "type": "boolean",
-    "required": false,
-    "auto": false,
-    "pk": false
-   },
-   {
-    "name": "is_bank",
-    "type": "boolean",
-    "required": false,
-    "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "is_aktif",
@@ -2220,14 +2409,17 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -2236,18 +2428,7 @@ module.exports = [
    "normal_balance",
    "statement"
   ],
-  "children": [
-   {
-    "key": "eliminasi",
-    "table": "akun_eliminasi",
-    "fk": "akun_id"
-   },
-   {
-    "key": "saldo_awal",
-    "table": "akun_saldo_awal",
-    "fk": "akun_id"
-   }
-  ]
+  "children": []
  },
  {
   "slug": "akun-saldo-awal",
@@ -2387,7 +2568,9 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "updated_by",
@@ -2395,7 +2578,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [],
@@ -2548,7 +2733,9 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "updated_by",
@@ -2556,7 +2743,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [],
@@ -2662,17 +2851,21 @@ module.exports = [
   "table": "rate_outgoing_wh_handling_jual",
   "module": "rates",
   "section": "RATES - OUTGOING WAREHOUSE",
-  "pk": [
-   "port_id",
-   "maskapai_id"
-  ],
+  "pk": "id",
   "fields": [
+   {
+    "name": "id",
+    "type": "integer",
+    "required": false,
+    "auto": true,
+    "pk": true
+   },
    {
     "name": "port_id",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true,
+    "pk": false,
     "fk": "rate_outgoing_wh"
    },
    {
@@ -2680,7 +2873,7 @@ module.exports = [
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true,
+    "pk": false,
     "fk": "maskapai"
    },
    {
@@ -2692,7 +2885,13 @@ module.exports = [
    }
   ],
   "searchable": [],
-  "children": []
+  "children": [
+   {
+    "key": "kota",
+    "table": "rate_outgoing_wh_handling_jual_kota",
+    "fk": "handling_jual_id"
+   }
+  ]
  },
  {
   "slug": "rate-outgoing-wh-handling-jual-kota",
@@ -2700,24 +2899,17 @@ module.exports = [
   "module": "rates",
   "section": "RATES - OUTGOING WAREHOUSE",
   "pk": [
-   "port_id",
-   "maskapai_id",
+   "handling_jual_id",
    "kota_id"
   ],
   "fields": [
    {
-    "name": "port_id",
+    "name": "handling_jual_id",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true
-   },
-   {
-    "name": "maskapai_id",
-    "type": "integer",
-    "required": true,
-    "auto": false,
-    "pk": true
+    "pk": true,
+    "fk": "rate_outgoing_wh_handling_jual"
    },
    {
     "name": "kota_id",
@@ -2743,17 +2935,21 @@ module.exports = [
   "table": "rate_outgoing_wh_jual_khusus",
   "module": "rates",
   "section": "RATES - OUTGOING WAREHOUSE",
-  "pk": [
-   "port_id",
-   "konsumen_id"
-  ],
+  "pk": "id",
   "fields": [
+   {
+    "name": "id",
+    "type": "integer",
+    "required": false,
+    "auto": true,
+    "pk": true
+   },
    {
     "name": "port_id",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true,
+    "pk": false,
     "fk": "rate_outgoing_wh"
    },
    {
@@ -2761,7 +2957,7 @@ module.exports = [
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true,
+    "pk": false,
     "fk": "konsumen"
    },
    {
@@ -2773,7 +2969,13 @@ module.exports = [
    }
   ],
   "searchable": [],
-  "children": []
+  "children": [
+   {
+    "key": "admin",
+    "table": "rate_outgoing_wh_jual_khusus_admin",
+    "fk": "jual_khusus_id"
+   }
+  ]
  },
  {
   "slug": "rate-outgoing-wh-jual-khusus-admin",
@@ -2781,24 +2983,17 @@ module.exports = [
   "module": "rates",
   "section": "RATES - OUTGOING WAREHOUSE",
   "pk": [
-   "port_id",
-   "konsumen_id",
+   "jual_khusus_id",
    "group_maskapai_id"
   ],
   "fields": [
    {
-    "name": "port_id",
+    "name": "jual_khusus_id",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true
-   },
-   {
-    "name": "konsumen_id",
-    "type": "integer",
-    "required": true,
-    "auto": false,
-    "pk": true
+    "pk": true,
+    "fk": "rate_outgoing_wh_jual_khusus"
    },
    {
     "name": "group_maskapai_id",
@@ -2824,17 +3019,21 @@ module.exports = [
   "table": "rate_ra_pokok",
   "module": "rates",
   "section": "RATES - RA (REGULATED AGENT) & LOADING",
-  "pk": [
-   "port_id",
-   "vendor_ra_id"
-  ],
+  "pk": "id",
   "fields": [
+   {
+    "name": "id",
+    "type": "integer",
+    "required": false,
+    "auto": true,
+    "pk": true
+   },
    {
     "name": "port_id",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true,
+    "pk": false,
     "fk": "port"
    },
    {
@@ -2842,7 +3041,7 @@ module.exports = [
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true,
+    "pk": false,
     "fk": "vendor_ra"
    },
    {
@@ -2864,11 +3063,19 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [],
-  "children": []
+  "children": [
+   {
+    "key": "specific",
+    "table": "rate_ra_pokok_specific",
+    "fk": "rate_id"
+   }
+  ]
  },
  {
   "slug": "rate-ra-pokok-specific",
@@ -2876,24 +3083,17 @@ module.exports = [
   "module": "rates",
   "section": "RATES - RA (REGULATED AGENT) & LOADING",
   "pk": [
-   "port_id",
-   "vendor_ra_id",
+   "rate_id",
    "jenis_specific_cargo_id"
   ],
   "fields": [
    {
-    "name": "port_id",
+    "name": "rate_id",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true
-   },
-   {
-    "name": "vendor_ra_id",
-    "type": "integer",
-    "required": true,
-    "auto": false,
-    "pk": true
+    "pk": true,
+    "fk": "rate_ra_pokok"
    },
    {
     "name": "jenis_specific_cargo_id",
@@ -2955,7 +3155,9 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [],
@@ -3009,17 +3211,21 @@ module.exports = [
   "table": "rate_loading",
   "module": "rates",
   "section": "RATES - RA (REGULATED AGENT) & LOADING",
-  "pk": [
-   "port_id",
-   "group_maskapai_id"
-  ],
+  "pk": "id",
   "fields": [
+   {
+    "name": "id",
+    "type": "integer",
+    "required": false,
+    "auto": true,
+    "pk": true
+   },
    {
     "name": "port_id",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true,
+    "pk": false,
     "fk": "port"
    },
    {
@@ -3027,7 +3233,7 @@ module.exports = [
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true,
+    "pk": false,
     "fk": "group_maskapai"
    },
    {
@@ -3063,11 +3269,19 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [],
-  "children": []
+  "children": [
+   {
+    "key": "specific",
+    "table": "rate_loading_specific",
+    "fk": "rate_id"
+   }
+  ]
  },
  {
   "slug": "rate-loading-specific",
@@ -3075,24 +3289,17 @@ module.exports = [
   "module": "rates",
   "section": "RATES - RA (REGULATED AGENT) & LOADING",
   "pk": [
-   "port_id",
-   "group_maskapai_id",
+   "rate_id",
    "jenis_specific_cargo_id"
   ],
   "fields": [
    {
-    "name": "port_id",
+    "name": "rate_id",
     "type": "integer",
     "required": true,
     "auto": false,
-    "pk": true
-   },
-   {
-    "name": "group_maskapai_id",
-    "type": "integer",
-    "required": true,
-    "auto": false,
-    "pk": true
+    "pk": true,
+    "fk": "rate_loading"
    },
    {
     "name": "jenis_specific_cargo_id",
@@ -3202,7 +3409,8 @@ module.exports = [
      "TANPA_PPN",
      "TANPA_BIAYA_DOKUMEN",
      "TERMASUK_BIAYA_DOKUMEN"
-    ]
+    ],
+    "nullable": true
    },
    {
     "name": "fs_berat_minim_kg",
@@ -3237,7 +3445,9 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "updated_by",
@@ -3245,7 +3455,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -3310,14 +3522,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "maskapai_range_kg"
+    "fk": "maskapai_range_kg",
+    "nullable": true
    },
    {
     "name": "kelas",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "harga_pokok",
@@ -3706,7 +3920,8 @@ module.exports = [
      "TANPA_PPN",
      "TANPA_BIAYA_DOKUMEN",
      "TERMASUK_BIAYA_DOKUMEN"
-    ]
+    ],
+    "nullable": true
    },
    {
     "name": "fs_pokok_tarif_minim",
@@ -3741,7 +3956,9 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "updated_by",
@@ -3749,7 +3966,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -3804,14 +4023,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "maskapai_range_kg"
+    "fk": "maskapai_range_kg",
+    "nullable": true
    },
    {
     "name": "kelas",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "harga_pokok",
@@ -3990,7 +4211,9 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [],
@@ -4122,21 +4345,24 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "jenis_specific_cargo"
+    "fk": "jenis_specific_cargo",
+    "nullable": true
    },
    {
     "name": "nama_promo",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_flight",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_aktif",
@@ -4150,7 +4376,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -4158,7 +4385,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -4173,7 +4402,8 @@ module.exports = [
     "table": "promo_maskapai_kota",
     "fk": "promo_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "promo-maskapai-kota",
@@ -4217,7 +4447,8 @@ module.exports = [
    }
   ],
   "searchable": [],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "rate-door-ambil",
@@ -4358,35 +4589,40 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "format_input",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "maks_poin",
     "type": "integer",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "nilai_awal",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "nilai_akhir",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "jumlah",
@@ -4400,7 +4636,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -4408,7 +4645,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -4417,7 +4656,8 @@ module.exports = [
    "nilai_awal",
    "nilai_akhir"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "stok-smu",
@@ -4481,14 +4721,16 @@ module.exports = [
     "type": "integer",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [
    "no_smu",
    "status"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "biaya-komponen",
@@ -4588,7 +4830,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "company"
+    "fk": "company",
+    "nullable": true
    },
    {
     "name": "tgl_outgoing",
@@ -4603,7 +4846,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "is_umum",
@@ -4623,8 +4867,15 @@ module.exports = [
    {
     "name": "no_smu",
     "type": "string",
-    "required": false,
+    "required": true,
     "auto": false,
+    "pk": false
+   },
+   {
+    "name": "no_smu_aktif",
+    "type": "string",
+    "required": false,
+    "auto": true,
     "pk": false
    },
    {
@@ -4633,14 +4884,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "stok_smu"
+    "fk": "stok_smu",
+    "nullable": true
    },
    {
     "name": "flight",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "beli_dari_vendor",
@@ -4655,7 +4908,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "vendor"
+    "fk": "vendor",
+    "nullable": true
    },
    {
     "name": "jenis_cargo",
@@ -4674,7 +4928,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "jenis_specific_cargo"
+    "fk": "jenis_specific_cargo",
+    "nullable": true
    },
    {
     "name": "layanan_pengiriman",
@@ -4697,42 +4952,48 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "area"
+    "fk": "area",
+    "nullable": true
    },
    {
     "name": "pengirim_nama",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pengirim_alamat",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pengirim_telp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pengirim_hp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pengirim_email",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "kota_tujuan_id",
@@ -4748,7 +5009,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "area"
+    "fk": "area",
+    "nullable": true
    },
    {
     "name": "is_transit",
@@ -4762,35 +5024,40 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "penerima_alamat",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "penerima_telp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "penerima_hp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "penerima_email",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "total_koli",
@@ -4849,6 +5116,13 @@ module.exports = [
     "pk": false
    },
    {
+    "name": "ppn_persen",
+    "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false
+   },
+   {
     "name": "ppn",
     "type": "decimal",
     "required": false,
@@ -4881,7 +5155,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "sts_pembayaran",
@@ -4908,7 +5183,8 @@ module.exports = [
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "void_by",
@@ -4916,21 +5192,24 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "fk": "app_user",
+    "nullable": true
    },
    {
     "name": "void_alasan",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -4938,14 +5217,18 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "updated_by",
@@ -4953,12 +5236,15 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
    "no_tt",
    "no_smu",
+   "no_smu_aktif",
    "flight",
    "jenis_cargo",
    "layanan_pengiriman",
@@ -4993,7 +5279,8 @@ module.exports = [
     "table": "tt_outgoing_warehouse",
     "fk": "tt_outgoing_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "tt-outgoing-barang",
@@ -5036,7 +5323,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "panjang_cm",
@@ -5085,13 +5373,15 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [
    "jenis_barang"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "tt-outgoing-biaya",
@@ -5155,7 +5445,8 @@ module.exports = [
   "searchable": [
    "komponen"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "tt-outgoing-checklist",
@@ -5176,7 +5467,7 @@ module.exports = [
     "name": "status",
     "type": "string",
     "required": false,
-    "auto": false,
+    "auto": true,
     "pk": false,
     "enum": [
      "IN_PROGRESS",
@@ -5195,21 +5486,24 @@ module.exports = [
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tgl_update",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "keterangan",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "checked_by",
@@ -5217,20 +5511,23 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "fk": "app_user",
+    "nullable": true
    },
    {
     "name": "checked_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [
    "status"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "tt-outgoing-warehouse",
@@ -5272,14 +5569,16 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "keterangan",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "updated_by",
@@ -5287,13 +5586,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
    "status"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "tt-incoming",
@@ -5330,7 +5632,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "company"
+    "fk": "company",
+    "nullable": true
    },
    {
     "name": "tgl_incoming",
@@ -5345,7 +5648,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "is_umum",
@@ -5359,35 +5663,40 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "penerima_alamat",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "penerima_telp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "penerima_hp",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "penerima_email",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "jenis_cargo",
@@ -5398,7 +5707,8 @@ module.exports = [
     "enum": [
      "GENERAL",
      "SPECIFIC"
-    ]
+    ],
+    "nullable": true
    },
    {
     "name": "jenis_specific_cargo_id",
@@ -5406,7 +5716,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "jenis_specific_cargo"
+    "fk": "jenis_specific_cargo",
+    "nullable": true
    },
    {
     "name": "jml_smu",
@@ -5528,6 +5839,13 @@ module.exports = [
     "pk": false
    },
    {
+    "name": "ppn_persen",
+    "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false
+   },
+   {
     "name": "ppn",
     "type": "decimal",
     "required": false,
@@ -5556,11 +5874,19 @@ module.exports = [
     "pk": false
    },
    {
+    "name": "pokok_warehouse",
+    "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false
+   },
+   {
     "name": "catatan",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "sts_pembayaran",
@@ -5587,7 +5913,8 @@ module.exports = [
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "void_by",
@@ -5595,14 +5922,24 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "fk": "app_user",
+    "nullable": true
+   },
+   {
+    "name": "void_alasan",
+    "type": "string",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -5610,14 +5947,18 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "updated_by",
@@ -5625,7 +5966,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -5643,7 +5986,8 @@ module.exports = [
     "table": "tt_incoming_smu",
     "fk": "tt_incoming_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "tt-incoming-smu",
@@ -5687,21 +6031,24 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pengirim_nama",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "pengirim_alamat",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "konsumen_id",
@@ -5709,7 +6056,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "jenis_cargo",
@@ -5720,7 +6068,8 @@ module.exports = [
     "enum": [
      "GENERAL",
      "SPECIFIC"
-    ]
+    ],
+    "nullable": true
    },
    {
     "name": "jenis_specific_cargo_id",
@@ -5728,7 +6077,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "jenis_specific_cargo"
+    "fk": "jenis_specific_cargo",
+    "nullable": true
    },
    {
     "name": "jumlah_koli",
@@ -5807,7 +6157,8 @@ module.exports = [
    "pengirim_nama",
    "jenis_cargo"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "checklist-incoming",
@@ -5858,7 +6209,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "konsumen_id",
@@ -5866,7 +6218,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "kota_asal_id",
@@ -5874,14 +6227,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "fk": "kota",
+    "nullable": true
    },
    {
     "name": "penerima_nama",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "jenis_cargo",
@@ -5892,7 +6247,8 @@ module.exports = [
     "enum": [
      "GENERAL",
      "SPECIFIC"
-    ]
+    ],
+    "nullable": true
    },
    {
     "name": "jenis_specific_cargo_id",
@@ -5900,7 +6256,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "jenis_specific_cargo"
+    "fk": "jenis_specific_cargo",
+    "nullable": true
    },
    {
     "name": "jml_koli_manifest",
@@ -5936,13 +6293,15 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_incoming"
+    "server": true,
+    "fk": "tt_incoming",
+    "nullable": true
    },
    {
     "name": "sts_tt",
     "type": "string",
     "required": false,
-    "auto": false,
+    "auto": true,
     "pk": false
    },
    {
@@ -5950,7 +6309,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -5958,7 +6318,28 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "server": true,
+    "nullable": true
+   },
+   {
+    "name": "updated_by",
+    "type": "integer",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -6012,7 +6393,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "cara_pembayaran",
@@ -6032,7 +6414,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "akun_id",
@@ -6040,7 +6423,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "akun"
+    "fk": "akun",
+    "nullable": true
    },
    {
     "name": "total",
@@ -6061,7 +6445,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -6069,7 +6454,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -6083,7 +6470,8 @@ module.exports = [
     "table": "pembayaran_tunai_detail",
     "fk": "pembayaran_tunai_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "pembayaran-tunai-detail",
@@ -6124,7 +6512,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_outgoing"
+    "fk": "tt_outgoing",
+    "nullable": true
    },
    {
     "name": "tt_incoming_id",
@@ -6132,7 +6521,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_incoming"
+    "fk": "tt_incoming",
+    "nullable": true
    },
    {
     "name": "jml_koli",
@@ -6159,7 +6549,8 @@ module.exports = [
   "searchable": [
    "arah"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "penagihan",
@@ -6196,7 +6587,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "company"
+    "fk": "company",
+    "nullable": true
    },
    {
     "name": "jenis",
@@ -6226,21 +6618,24 @@ module.exports = [
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "periode_sampai",
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "week",
     "type": "integer",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "konsumen_id",
@@ -6248,7 +6643,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "maskapai_id",
@@ -6256,7 +6652,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "maskapai"
+    "fk": "maskapai",
+    "nullable": true
    },
    {
     "name": "vendor_id",
@@ -6264,7 +6661,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "vendor"
+    "fk": "vendor",
+    "nullable": true
    },
    {
     "name": "vendor_ra_id",
@@ -6272,14 +6670,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "vendor_ra"
+    "fk": "vendor_ra",
+    "nullable": true
    },
    {
     "name": "no_invoice",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "sub_total",
@@ -6335,7 +6735,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -6343,7 +6744,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -6362,7 +6765,8 @@ module.exports = [
     "table": "penagihan_koreksi",
     "fk": "penagihan_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "penagihan-detail",
@@ -6392,7 +6796,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_outgoing"
+    "fk": "tt_outgoing",
+    "nullable": true
    },
    {
     "name": "tt_incoming_id",
@@ -6400,21 +6805,24 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_incoming"
+    "fk": "tt_incoming",
+    "nullable": true
    },
    {
     "name": "no_smu",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tgl_smu",
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "maskapai_id",
@@ -6422,7 +6830,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "maskapai"
+    "fk": "maskapai",
+    "nullable": true
    },
    {
     "name": "kota_asal_id",
@@ -6430,7 +6839,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "fk": "kota",
+    "nullable": true
    },
    {
     "name": "kota_tujuan_id",
@@ -6438,7 +6848,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "fk": "kota",
+    "nullable": true
    },
    {
     "name": "jml_koli",
@@ -6526,7 +6937,8 @@ module.exports = [
     "enum": [
      "BELUM",
      "SUDAH"
-    ]
+    ],
+    "nullable": true
    }
   ],
   "searchable": [
@@ -6539,7 +6951,8 @@ module.exports = [
     "table": "penagihan_detail_biaya",
     "fk": "penagihan_detail_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "penagihan-detail-biaya",
@@ -6603,7 +7016,8 @@ module.exports = [
   "searchable": [
    "komponen"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "penagihan-koreksi",
@@ -6675,14 +7089,16 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -6690,7 +7106,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -6702,7 +7120,8 @@ module.exports = [
     "table": "penagihan_koreksi_detail",
     "fk": "koreksi_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "penagihan-koreksi-detail",
@@ -6732,14 +7151,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "penagihan_detail"
+    "fk": "penagihan_detail",
+    "nullable": true
    },
    {
     "name": "no_smu",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "nilai_semula",
@@ -6760,13 +7181,15 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [
    "no_smu"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "pembayaran",
@@ -6821,7 +7244,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "maskapai_id",
@@ -6829,7 +7253,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "maskapai"
+    "fk": "maskapai",
+    "nullable": true
    },
    {
     "name": "vendor_id",
@@ -6837,7 +7262,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "vendor"
+    "fk": "vendor",
+    "nullable": true
    },
    {
     "name": "vendor_ra_id",
@@ -6845,7 +7271,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "vendor_ra"
+    "fk": "vendor_ra",
+    "nullable": true
    },
    {
     "name": "cara_pembayaran",
@@ -6866,7 +7293,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "akun"
+    "fk": "akun",
+    "nullable": true
    },
    {
     "name": "total",
@@ -6915,7 +7343,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -6923,7 +7352,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -6942,7 +7373,8 @@ module.exports = [
     "table": "pembayaran_rincian",
     "fk": "pembayaran_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "pembayaran-rincian",
@@ -6985,21 +7417,24 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "akun"
+    "fk": "akun",
+    "nullable": true
    },
    {
     "name": "no_cek_giro",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tgl_jatuh_tempo",
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "nilai",
@@ -7013,14 +7448,16 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [
    "cara_pembayaran",
    "no_cek_giro"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "pembayaran-detail",
@@ -7058,7 +7495,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "penagihan_detail"
+    "fk": "penagihan_detail",
+    "nullable": true
    },
    {
     "name": "nilai_penagihan",
@@ -7097,7 +7535,8 @@ module.exports = [
    }
   ],
   "searchable": [],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "deposit",
@@ -7167,7 +7606,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "maskapai_id",
@@ -7175,7 +7615,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "maskapai"
+    "fk": "maskapai",
+    "nullable": true
    },
    {
     "name": "vendor_ra_id",
@@ -7183,7 +7624,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "vendor_ra"
+    "fk": "vendor_ra",
+    "nullable": true
    },
    {
     "name": "jumlah",
@@ -7198,7 +7640,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "akun"
+    "fk": "akun",
+    "nullable": true
    },
    {
     "name": "akun_insentif_id",
@@ -7206,14 +7649,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "akun"
+    "fk": "akun",
+    "nullable": true
    },
    {
     "name": "ref_no_smu",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tt_outgoing_id",
@@ -7221,7 +7666,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_outgoing"
+    "fk": "tt_outgoing",
+    "nullable": true
    },
    {
     "name": "tt_incoming_id",
@@ -7229,7 +7675,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_incoming"
+    "fk": "tt_incoming",
+    "nullable": true
    },
    {
     "name": "is_pending",
@@ -7243,14 +7690,16 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -7258,7 +7707,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -7267,7 +7718,8 @@ module.exports = [
    "tipe",
    "ref_no_smu"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "checklist-maskapai",
@@ -7296,7 +7748,8 @@ module.exports = [
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "no_smu",
@@ -7311,14 +7764,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_outgoing"
+    "fk": "tt_outgoing",
+    "nullable": true
    },
    {
     "name": "tgl_tt",
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "maskapai_id",
@@ -7333,7 +7788,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "konsumen_id",
@@ -7341,7 +7797,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "kota_tujuan_id",
@@ -7349,14 +7806,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "fk": "kota",
+    "nullable": true
    },
    {
     "name": "penerima_nama",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "jml_koli",
@@ -7500,14 +7959,16 @@ module.exports = [
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    }
   ],
   "searchable": [
@@ -7516,7 +7977,8 @@ module.exports = [
    "penerima_nama",
    "status"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "checklist-do",
@@ -7571,7 +8033,8 @@ module.exports = [
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "tt_outgoing_id",
@@ -7579,7 +8042,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_outgoing"
+    "fk": "tt_outgoing",
+    "nullable": true
    },
    {
     "name": "tt_incoming_id",
@@ -7587,14 +8051,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "tt_incoming"
+    "fk": "tt_incoming",
+    "nullable": true
    },
    {
     "name": "tgl_tt",
     "type": "date",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "maskapai_id",
@@ -7602,14 +8068,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "maskapai"
+    "fk": "maskapai",
+    "nullable": true
    },
    {
     "name": "flight",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "konsumen_id",
@@ -7617,7 +8085,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "konsumen"
+    "fk": "konsumen",
+    "nullable": true
    },
    {
     "name": "vendor_ra_id",
@@ -7625,7 +8094,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "vendor_ra"
+    "fk": "vendor_ra",
+    "nullable": true
    },
    {
     "name": "kota_asal_id",
@@ -7633,7 +8103,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "fk": "kota",
+    "nullable": true
    },
    {
     "name": "kota_tujuan_id",
@@ -7641,14 +8112,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "kota"
+    "fk": "kota",
+    "nullable": true
    },
    {
     "name": "penerima_nama",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "jenis_specific_cargo_id",
@@ -7656,7 +8129,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "jenis_specific_cargo"
+    "fk": "jenis_specific_cargo",
+    "nullable": true
    },
    {
     "name": "berat_kg",
@@ -7796,7 +8270,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -7804,7 +8279,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -7813,7 +8290,8 @@ module.exports = [
    "flight",
    "penerima_nama"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "periode-akuntansi",
@@ -7867,7 +8345,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "closed_by",
@@ -7875,13 +8354,15 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
    "status"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "jurnal",
@@ -7918,7 +8399,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "company"
+    "fk": "company",
+    "nullable": true
    },
    {
     "name": "tipe",
@@ -7946,35 +8428,40 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "akun"
+    "fk": "akun",
+    "nullable": true
    },
    {
     "name": "arah",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "catatan",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "source_type",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "source_id",
     "type": "integer",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_void",
@@ -7989,14 +8476,16 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "jurnal"
+    "fk": "jurnal",
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -8004,7 +8493,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [
@@ -8019,7 +8510,8 @@ module.exports = [
     "table": "jurnal_detail",
     "fk": "jurnal_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "jurnal-detail",
@@ -8092,20 +8584,23 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "reference",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [
    "reference"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "rekonsiliasi-bank",
@@ -8191,7 +8686,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -8199,14 +8695,18 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    },
    {
     "name": "updated_by",
@@ -8214,7 +8714,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [],
@@ -8224,7 +8726,8 @@ module.exports = [
     "table": "rekonsiliasi_bank_detail",
     "fk": "rekonsiliasi_id"
    }
-  ]
+  ],
+  "readOnly": true
  },
  {
   "slug": "rekonsiliasi-bank-detail",
@@ -8261,20 +8764,23 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "keterangan",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [
    "no_cek_giro"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "default-akun",
@@ -8483,7 +8989,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -8604,7 +9111,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "shift"
+    "fk": "shift",
+    "nullable": true
    },
    {
     "name": "is_libur",
@@ -8618,7 +9126,8 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "created_by",
@@ -8626,7 +9135,9 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "server": true,
+    "fk": "app_user",
+    "nullable": true
    }
   ],
   "searchable": [],
@@ -8667,7 +9178,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "shift_roster"
+    "fk": "shift_roster",
+    "nullable": true
    },
    {
     "name": "shift_id",
@@ -8675,7 +9187,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "shift"
+    "fk": "shift",
+    "nullable": true
    },
    {
     "name": "port_id",
@@ -8690,84 +9203,96 @@ module.exports = [
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_in_lat",
     "type": "decimal",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_in_lng",
     "type": "decimal",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_in_jarak_m",
     "type": "integer",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_in_dalam_radius",
     "type": "boolean",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_in_foto",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_out_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_out_lat",
     "type": "decimal",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_out_lng",
     "type": "decimal",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_out_jarak_m",
     "type": "integer",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_out_dalam_radius",
     "type": "boolean",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "check_out_foto",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "menit_telat",
@@ -8804,21 +9329,24 @@ module.exports = [
     "type": "boolean",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_rooted",
     "type": "boolean",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "device_info",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "is_manual",
@@ -8833,28 +9361,33 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "app_user"
+    "fk": "app_user",
+    "nullable": true
    },
    {
     "name": "manual_alasan",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    },
    {
     "name": "updated_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true,
+    "nullable": true
    }
   ],
   "searchable": [
@@ -8863,7 +9396,8 @@ module.exports = [
    "status",
    "device_info"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  },
  {
   "slug": "approval-request",
@@ -8906,7 +9440,8 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "attendance"
+    "fk": "attendance",
+    "nullable": true
    },
    {
     "name": "tgl_dari",
@@ -8934,7 +9469,8 @@ module.exports = [
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "status",
@@ -8955,28 +9491,32 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false,
-    "fk": "employee"
+    "fk": "employee",
+    "nullable": true
    },
    {
     "name": "approved_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "catatan_approver",
     "type": "string",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "nullable": true
    },
    {
     "name": "created_at",
     "type": "datetime",
     "required": false,
     "auto": false,
-    "pk": false
+    "pk": false,
+    "server": true
    }
   ],
   "searchable": [
@@ -8984,6 +9524,7 @@ module.exports = [
    "lampiran_path",
    "status"
   ],
-  "children": []
+  "children": [],
+  "readOnly": true
  }
 ];

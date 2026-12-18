@@ -2,6 +2,7 @@ const express = require('express');
 const { pool } = require('../config/db');
 const { ok } = require('../utils/http');
 const { asyncHandler } = require('./resources');
+const { scopeResource, ditolak } = require('../auth/izin');
 
 /**
  * Ringkasan saldo dari tabel ledger `deposit` (satu tabel untuk semua jenis):
@@ -15,8 +16,11 @@ const FILTERS = ['jenis', 'port_id', 'konsumen_id', 'maskapai_id', 'vendor_ra_id
 const router = express.Router();
 
 router.get('/deposit', asyncHandler(async (req, res) => {
-  const clauses = [];
-  const params = [];
+  const scope = await scopeResource(req, 'deposit', 'VIEW');
+  if (req.query.jenis !== undefined && !scope.nilai.includes(String(req.query.jenis))) throw ditolak();
+  if (req.query.port_id !== undefined && !scope.akses.includes(Number(req.query.port_id))) throw ditolak();
+  const clauses = [scope.clause];
+  const params = [...scope.params];
   const applied = {};
   for (const f of FILTERS) {
     if (req.query[f] !== undefined) {
@@ -32,16 +36,17 @@ router.get('/deposit', asyncHandler(async (req, res) => {
        COALESCE(SUM(CASE WHEN tipe IN ('PEMAKAIAN_INCOMING','PEMAKAIAN_OUTGOING') THEN jumlah ELSE 0 END), 0) AS total_pemakaian,
        COALESCE(SUM(CASE WHEN tipe = 'KOREKSI' THEN jumlah ELSE 0 END), 0) AS total_koreksi,
        COALESCE(SUM(CASE WHEN tipe IN ('PEMAKAIAN_INCOMING','PEMAKAIAN_OUTGOING') AND is_pending = 1 THEN jumlah ELSE 0 END), 0) AS total_pending,
+       COALESCE(SUM(CASE WHEN tipe IN ('PEMAKAIAN_INCOMING','PEMAKAIAN_OUTGOING') THEN -jumlah
+                         WHEN tipe IN ('DEPOSIT','KOREKSI') THEN jumlah ELSE 0 END), 0) AS sisa_deposit,
        COUNT(*) AS jumlah_mutasi
      FROM \`deposit\`${where}`, params);
-  const sisa = Number(row.total_deposit) - Number(row.total_pemakaian) + Number(row.total_koreksi);
   ok(res, {
     filter: applied,
     total_deposit: row.total_deposit,
     total_pemakaian: row.total_pemakaian,
     total_koreksi: row.total_koreksi,
     total_pending: row.total_pending,
-    sisa_deposit: sisa.toFixed(4),
+    sisa_deposit: row.sisa_deposit,
     jumlah_mutasi: Number(row.jumlah_mutasi),
   });
 }));

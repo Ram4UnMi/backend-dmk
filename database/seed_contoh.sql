@@ -20,13 +20,10 @@ SELECT id, 'SUB-01', 'AREA SURABAYA' FROM kota WHERE kode = 'SUB'
 ON DUPLICATE KEY UPDATE nama = VALUES(nama);
 
 -- Port (contoh nyata: SUB01 = DMK Juanda, kategori CENTER)
-INSERT INTO port (kode, inisial, kategori, company_id, nama, kota_id)
-SELECT 'PR00001', 'SUB01', 'CENTER', c.id, 'DMK Juanda', k.id
-FROM company c, kota k WHERE c.kode = 'DMK' AND k.kode = 'SUB'
-ON DUPLICATE KEY UPDATE nama = VALUES(nama);
-INSERT INTO port (kode, inisial, kategori, nama, kota_id)
-SELECT 'PR00002', 'MLG01', 'CENTER', 'DMK Malang', id FROM kota WHERE kode = 'MLG'
-ON DUPLICATE KEY UPDATE nama = VALUES(nama);
+UPDATE port p JOIN company c ON c.kode = 'DMK'
+SET p.company_id = c.id, p.nama = 'DMK Juanda', p.kota = 'Surabaya'
+WHERE p.inisial = 'SUB01';
+UPDATE port SET nama = 'DMK Malang', kota = 'Malang' WHERE inisial = 'MLG01';
 
 -- Jenis Specific Cargo (contoh nyata dari aplikasi)
 INSERT INTO jenis_specific_cargo (kode, nama) VALUES
@@ -60,17 +57,17 @@ INSERT INTO akun (no_akun, nama, tipe_akun, normal_balance, statement) VALUES
 ON DUPLICATE KEY UPDATE nama = VALUES(nama);
 
 -- Konsumen & Vendor contoh
-INSERT INTO konsumen (kode, port_id, nama, kota_id, telp, pakai_deposit, saldo_awal_deposit)
-SELECT 'KS-0001', p.id, 'PT CONTOH SEJAHTERA', k.id, '031-000000', 1, 0
-FROM port p, kota k WHERE p.inisial = 'SUB01' AND k.kode = 'SUB'
+INSERT INTO konsumen (kode, port_id, nama, kota, telp, pakai_deposit, saldo_awal_deposit)
+SELECT 'KS-0001', p.id, 'PT CONTOH SEJAHTERA', 'Surabaya', '031-000000', 1, 0
+FROM port p WHERE p.inisial = 'SUB01'
 ON DUPLICATE KEY UPDATE nama = VALUES(nama);
-INSERT INTO vendor (kode, port_id, nama, kota_id)
-SELECT 'VD-S001', p.id, 'PT VENDOR CONTOH', k.id
-FROM port p, kota k WHERE p.inisial = 'SUB01' AND k.kode = 'SUB'
+INSERT INTO vendor (kode, port_id, nama, kota)
+SELECT 'VD-S001', p.id, 'PT VENDOR CONTOH', 'Surabaya'
+FROM port p WHERE p.inisial = 'SUB01'
 ON DUPLICATE KEY UPDATE nama = VALUES(nama);
-INSERT INTO vendor_ra (kode, port_id, nama, kota_id)
-SELECT 'VR-S001', p.id, 'RA CONTOH SURABAYA', k.id
-FROM port p, kota k WHERE p.inisial = 'SUB01' AND k.kode = 'SUB'
+INSERT INTO vendor_ra (kode, port_id, nama, kota)
+SELECT 'VR-S001', p.id, 'RA CONTOH SURABAYA', 'Surabaya'
+FROM port p WHERE p.inisial = 'SUB01'
 ON DUPLICATE KEY UPDATE nama = VALUES(nama);
 
 -- Satu dokumen TT Outgoing contoh (format nomor nyata: SUB01/2026/2014348)

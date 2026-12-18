@@ -38,7 +38,8 @@ CREATE TABLE company (
     nama            VARCHAR(150) NOT NULL,
     npwp            VARCHAR(30),
     alamat          TEXT,
-    is_aktif        TINYINT(1)   NOT NULL DEFAULT 1
+    is_aktif        TINYINT(1)   NOT NULL DEFAULT 1,
+    updated_at      DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE port (
@@ -50,7 +51,7 @@ CREATE TABLE port (
     company_id      BIGINT UNSIGNED,
     nama            VARCHAR(150) NOT NULL,
     alamat          TEXT,
-    kota_id         BIGINT UNSIGNED,
+    kota            VARCHAR(100),
     telp            VARCHAR(50),
     fax             VARCHAR(50),
     kontak_person   VARCHAR(100),
@@ -60,12 +61,12 @@ CREATE TABLE port (
     lat             DECIMAL(10,7),
     lng             DECIMAL(10,7),
     radius_m        INT          NOT NULL DEFAULT 100,
+    zona_waktu      ENUM('Asia/Jakarta','Asia/Makassar','Asia/Jayapura') NOT NULL DEFAULT 'Asia/Jakarta',
     is_aktif        TINYINT(1)   NOT NULL DEFAULT 1,
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME,
     FOREIGN KEY (head_office_id) REFERENCES port(id),
-    FOREIGN KEY (company_id)     REFERENCES company(id),
-    FOREIGN KEY (kota_id)        REFERENCES kota(id)
+    FOREIGN KEY (company_id)     REFERENCES company(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE employee (
@@ -107,6 +108,14 @@ CREATE TABLE aksi (
     urutan      SMALLINT     NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE menu_aksi (
+    menu_id     BIGINT UNSIGNED NOT NULL,
+    aksi_kode   VARCHAR(20)     NOT NULL,
+    PRIMARY KEY (menu_id, aksi_kode),
+    FOREIGN KEY (menu_id)   REFERENCES menu(id) ON DELETE CASCADE,
+    FOREIGN KEY (aksi_kode) REFERENCES aksi(kode)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE app_role (
     id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     kode        VARCHAR(30)  NOT NULL UNIQUE,
@@ -133,7 +142,6 @@ CREATE TABLE app_user (
     role_id              BIGINT UNSIGNED,
     username             VARCHAR(50)  NOT NULL UNIQUE,
     password_hash        VARCHAR(255) NOT NULL,
-    password_legacy      VARCHAR(255),
     password_changed_at  DATETIME,
     must_change_password TINYINT(1)   NOT NULL DEFAULT 0,
     failed_login_count   SMALLINT     NOT NULL DEFAULT 0,
@@ -157,6 +165,23 @@ CREATE TABLE user_port_access (
     FOREIGN KEY (port_id) REFERENCES port(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE auth_refresh_token (
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT UNSIGNED NOT NULL,
+    family_id   CHAR(36)     NOT NULL,
+    token_hash  CHAR(64)     NOT NULL UNIQUE,
+    klien       ENUM('WEB','MOBILE') NOT NULL,
+    ip          VARCHAR(45),
+    user_agent  VARCHAR(255),
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at  DATETIME     NOT NULL,
+    used_at     DATETIME,
+    revoked_at  DATETIME,
+    KEY idx_rt_user (user_id),
+    KEY idx_rt_family (family_id),
+    FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE document_counter (
     id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     port_id         BIGINT UNSIGNED NOT NULL,
@@ -168,6 +193,25 @@ CREATE TABLE document_counter (
     FOREIGN KEY (port_id) REFERENCES port(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE audit_log (
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    waktu       DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    kategori    ENUM('DATA','AUTH') NOT NULL,
+    aksi        VARCHAR(30)  NOT NULL,
+    user_id     BIGINT UNSIGNED,
+    username    VARCHAR(50),
+    port_id     BIGINT UNSIGNED,
+    tabel       VARCHAR(64),
+    record_id   VARCHAR(100),
+    sebelum     JSON,
+    sesudah     JSON,
+    request_id  VARCHAR(64),
+    ip          VARCHAR(45),
+    KEY idx_audit_record (tabel, record_id),
+    KEY idx_audit_user_waktu (user_id, waktu),
+    KEY idx_audit_waktu (waktu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ============================================================
 -- 2. MASTER DATA
 -- ============================================================
@@ -176,7 +220,8 @@ CREATE TABLE jenis_specific_cargo (
     id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     kode            VARCHAR(20)  NOT NULL UNIQUE,
     nama            VARCHAR(255) NOT NULL,
-    is_aktif        TINYINT(1)   NOT NULL DEFAULT 1
+    is_aktif        TINYINT(1)   NOT NULL DEFAULT 1,
+    updated_at      DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE group_maskapai (
@@ -202,11 +247,16 @@ CREATE TABLE maskapai (
     tampilan_report     VARCHAR(150),
     format_smu          VARCHAR(50),
     fs_berat_minim_kg   DECIMAL(12,3) NOT NULL DEFAULT 0,
+    pembulatan_berat_volume ENUM('ROUND_UP','ROUND_DOWN','ROUND_HALF'),
+    penghitungan_surcharge  VARCHAR(40),
+    berat_minim_kg          DECIMAL(12,3) NOT NULL DEFAULT 0,
+    tipe_hitung_smu_per_kg  TINYINT       NOT NULL DEFAULT 1,
     is_aktif            TINYINT(1)   NOT NULL DEFAULT 1,
     created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          DATETIME,
     KEY idx_maskapai_group (group_maskapai_id),
     KEY idx_maskapai_port (port_id),
+    CHECK (tipe_hitung_smu_per_kg IN (1,2,3)),
     FOREIGN KEY (port_id)           REFERENCES port(id),
     FOREIGN KEY (group_maskapai_id) REFERENCES group_maskapai(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -218,23 +268,18 @@ CREATE TABLE maskapai_ketentuan (
     max_koli_per_smu        INT           NOT NULL DEFAULT 0,
     berat_max_per_smu_kg    DECIMAL(12,3) NOT NULL DEFAULT 0,
     berat_max_per_koli_kg   DECIMAL(12,3) NOT NULL DEFAULT 0,
-    pembulatan_berat_volume ENUM('ROUND_UP','ROUND_DOWN','ROUND_HALF'),
-    penghitungan_surcharge  VARCHAR(40),
-    berat_minim_kg          DECIMAL(12,3) NOT NULL DEFAULT 0,
-    tipe_hitung_smu_per_kg  TINYINT       NOT NULL DEFAULT 1,
     UNIQUE KEY uq_mk (maskapai_id, jenis),
-    CHECK (tipe_hitung_smu_per_kg IN (1,2,3)),
     FOREIGN KEY (maskapai_id) REFERENCES maskapai(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE maskapai_berat_minim_khusus (
     id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    ketentuan_id    BIGINT UNSIGNED NOT NULL,
+    maskapai_id     BIGINT UNSIGNED NOT NULL,
     kota_id         BIGINT UNSIGNED NOT NULL,
     berat_minim_kg  DECIMAL(12,3) NOT NULL DEFAULT 0,
-    UNIQUE KEY uq_mbmk (ketentuan_id, kota_id),
-    FOREIGN KEY (ketentuan_id) REFERENCES maskapai_ketentuan(id) ON DELETE CASCADE,
-    FOREIGN KEY (kota_id)      REFERENCES kota(id)
+    UNIQUE KEY uq_mbmk (maskapai_id, kota_id),
+    FOREIGN KEY (maskapai_id) REFERENCES maskapai(id) ON DELETE CASCADE,
+    FOREIGN KEY (kota_id)     REFERENCES kota(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE maskapai_range_kg (
@@ -273,7 +318,7 @@ CREATE TABLE konsumen (
     nama                        VARCHAR(150) NOT NULL,
     nama_tagihan                VARCHAR(150),
     alamat                      TEXT,
-    kota_id                     BIGINT UNSIGNED,
+    kota                        VARCHAR(100),
     telp                        VARCHAR(50),
     fax                         VARCHAR(50),
     kontak_person               VARCHAR(100),
@@ -290,15 +335,14 @@ CREATE TABLE konsumen (
     pisah_tt_oug_smu_wh         TINYINT(1)   NOT NULL DEFAULT 0,
     input_berat                 ENUM('RINCI','GLOBAL'),
     batas_max_piutang           DECIMAL(20,4) NOT NULL DEFAULT 0,
-    ppn_persen                  DECIMAL(7,4) NOT NULL DEFAULT 0,
+    ppn_kategori                ENUM('TIDAK_ADA','BESARAN_TERTENTU','UMUM') NOT NULL DEFAULT 'BESARAN_TERTENTU',
     perhitungan_ppn_outgoing    VARCHAR(30),
     pph_handling_mode           ENUM('TIDAK_ADA','PERSEN_2','MANUAL') NOT NULL DEFAULT 'TIDAK_ADA',
-    pph_handling_persen         DECIMAL(7,4) NOT NULL DEFAULT 0,
     perhitungan_pph_outgoing    VARCHAR(30),
     update_ra_sesuai_vendor     TINYINT(1)   NOT NULL DEFAULT 0,
     tampilkan_biaya_ra          TINYINT(1)   NOT NULL DEFAULT 1,
     perhitungan_ppn_incoming    VARCHAR(30),
-    pph_incoming_persen         DECIMAL(7,4) NOT NULL DEFAULT 0,
+    potong_pph_incoming         TINYINT(1)   NOT NULL DEFAULT 0,
     tampilkan_handling_incoming TINYINT(1)   NOT NULL DEFAULT 1,
 
     disk_admin_wh_incoming      DECIMAL(20,4) NOT NULL DEFAULT 0,
@@ -322,8 +366,7 @@ CREATE TABLE konsumen (
     updated_at                  DATETIME,
     KEY idx_konsumen_port (port_id),
     KEY idx_konsumen_nama (nama),
-    FOREIGN KEY (port_id) REFERENCES port(id),
-    FOREIGN KEY (kota_id) REFERENCES kota(id)
+    FOREIGN KEY (port_id) REFERENCES port(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE konsumen_maskapai_diskon (
@@ -342,19 +385,18 @@ CREATE TABLE vendor (
     port_id         BIGINT UNSIGNED NOT NULL,
     nama            VARCHAR(150) NOT NULL,
     alamat          TEXT,
-    kota_id         BIGINT UNSIGNED,
+    kota            VARCHAR(100),
     telp            VARCHAR(50),
     fax             VARCHAR(50),
     kontak_person   VARCHAR(100),
     email           VARCHAR(100),
     no_hp1          VARCHAR(30),
     no_hp2          VARCHAR(30),
-    ppn_persen      DECIMAL(7,4) NOT NULL DEFAULT 0,
+    ppn_kategori    ENUM('TIDAK_ADA','BESARAN_TERTENTU','UMUM') NOT NULL DEFAULT 'TIDAK_ADA',
     is_aktif        TINYINT(1)   NOT NULL DEFAULT 1,
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME,
-    FOREIGN KEY (port_id) REFERENCES port(id),
-    FOREIGN KEY (kota_id) REFERENCES kota(id)
+    FOREIGN KEY (port_id) REFERENCES port(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE vendor_ra (
@@ -363,7 +405,7 @@ CREATE TABLE vendor_ra (
     port_id         BIGINT UNSIGNED NOT NULL,
     nama            VARCHAR(150) NOT NULL,
     alamat          TEXT,
-    kota_id         BIGINT UNSIGNED,
+    kota            VARCHAR(100),
     telp            VARCHAR(50),
     fax             VARCHAR(50),
     kontak_person   VARCHAR(100),
@@ -373,8 +415,7 @@ CREATE TABLE vendor_ra (
     is_aktif        TINYINT(1)   NOT NULL DEFAULT 1,
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME,
-    FOREIGN KEY (port_id) REFERENCES port(id),
-    FOREIGN KEY (kota_id) REFERENCES kota(id)
+    FOREIGN KEY (port_id) REFERENCES port(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE akun (
@@ -387,8 +428,6 @@ CREATE TABLE akun (
     statement       CHAR(1)      NOT NULL,
     level           TINYINT      NOT NULL DEFAULT 1,
     is_postable     TINYINT(1)   NOT NULL DEFAULT 0,
-    is_kas          TINYINT(1)   NOT NULL DEFAULT 0,
-    is_bank         TINYINT(1)   NOT NULL DEFAULT 0,
     is_aktif        TINYINT(1)   NOT NULL DEFAULT 1,
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME,
@@ -487,42 +526,42 @@ CREATE TABLE rate_outgoing_wh_handling_pokok (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE rate_outgoing_wh_handling_jual (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     port_id         BIGINT UNSIGNED NOT NULL,
     maskapai_id     BIGINT UNSIGNED NOT NULL,
     biaya_umum      DECIMAL(20,4) NOT NULL DEFAULT 0,
-    PRIMARY KEY (port_id, maskapai_id),
+    UNIQUE KEY uq_rowhj (port_id, maskapai_id),
     FOREIGN KEY (port_id)     REFERENCES rate_outgoing_wh(port_id) ON DELETE CASCADE,
     FOREIGN KEY (maskapai_id) REFERENCES maskapai(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE rate_outgoing_wh_handling_jual_kota (
-    port_id         BIGINT UNSIGNED NOT NULL,
-    maskapai_id     BIGINT UNSIGNED NOT NULL,
-    kota_id         BIGINT UNSIGNED NOT NULL,
-    handling_per_kg DECIMAL(20,4) NOT NULL DEFAULT 0,
-    PRIMARY KEY (port_id, maskapai_id, kota_id),
-    FOREIGN KEY (port_id, maskapai_id)
-        REFERENCES rate_outgoing_wh_handling_jual(port_id, maskapai_id) ON DELETE CASCADE,
+    handling_jual_id BIGINT UNSIGNED NOT NULL,
+    kota_id          BIGINT UNSIGNED NOT NULL,
+    handling_per_kg  DECIMAL(20,4) NOT NULL DEFAULT 0,
+    PRIMARY KEY (handling_jual_id, kota_id),
+    FOREIGN KEY (handling_jual_id)
+        REFERENCES rate_outgoing_wh_handling_jual(id) ON DELETE CASCADE,
     FOREIGN KEY (kota_id) REFERENCES kota(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE rate_outgoing_wh_jual_khusus (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     port_id         BIGINT UNSIGNED NOT NULL,
     konsumen_id     BIGINT UNSIGNED NOT NULL,
     biaya_wh_per_kg DECIMAL(20,4) NOT NULL DEFAULT 0,
-    PRIMARY KEY (port_id, konsumen_id),
+    UNIQUE KEY uq_rowjk (port_id, konsumen_id),
     FOREIGN KEY (port_id)     REFERENCES rate_outgoing_wh(port_id) ON DELETE CASCADE,
     FOREIGN KEY (konsumen_id) REFERENCES konsumen(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE rate_outgoing_wh_jual_khusus_admin (
-    port_id             BIGINT UNSIGNED NOT NULL,
-    konsumen_id         BIGINT UNSIGNED NOT NULL,
+    jual_khusus_id      BIGINT UNSIGNED NOT NULL,
     group_maskapai_id   BIGINT UNSIGNED NOT NULL,
     biaya_admin         DECIMAL(20,4) NOT NULL DEFAULT 0,
-    PRIMARY KEY (port_id, konsumen_id, group_maskapai_id),
-    FOREIGN KEY (port_id, konsumen_id)
-        REFERENCES rate_outgoing_wh_jual_khusus(port_id, konsumen_id) ON DELETE CASCADE,
+    PRIMARY KEY (jual_khusus_id, group_maskapai_id),
+    FOREIGN KEY (jual_khusus_id)
+        REFERENCES rate_outgoing_wh_jual_khusus(id) ON DELETE CASCADE,
     FOREIGN KEY (group_maskapai_id) REFERENCES group_maskapai(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -531,24 +570,23 @@ CREATE TABLE rate_outgoing_wh_jual_khusus_admin (
 -- ============================================================
 
 CREATE TABLE rate_ra_pokok (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     port_id         BIGINT UNSIGNED NOT NULL,
     vendor_ra_id    BIGINT UNSIGNED NOT NULL,
     general_per_kg  DECIMAL(20,4) NOT NULL DEFAULT 0,
     heavy_per_kg    DECIMAL(20,4) NOT NULL DEFAULT 0,
     updated_at      DATETIME,
-    PRIMARY KEY (port_id, vendor_ra_id),
+    UNIQUE KEY uq_rrp (port_id, vendor_ra_id),
     FOREIGN KEY (port_id)      REFERENCES port(id),
     FOREIGN KEY (vendor_ra_id) REFERENCES vendor_ra(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE rate_ra_pokok_specific (
-    port_id                 BIGINT UNSIGNED NOT NULL,
-    vendor_ra_id            BIGINT UNSIGNED NOT NULL,
+    rate_id                 BIGINT UNSIGNED NOT NULL,
     jenis_specific_cargo_id BIGINT UNSIGNED NOT NULL,
     harga_pokok_per_kg      DECIMAL(20,4) NOT NULL DEFAULT 0,
-    PRIMARY KEY (port_id, vendor_ra_id, jenis_specific_cargo_id),
-    FOREIGN KEY (port_id, vendor_ra_id)
-        REFERENCES rate_ra_pokok(port_id, vendor_ra_id) ON DELETE CASCADE,
+    PRIMARY KEY (rate_id, jenis_specific_cargo_id),
+    FOREIGN KEY (rate_id) REFERENCES rate_ra_pokok(id) ON DELETE CASCADE,
     FOREIGN KEY (jenis_specific_cargo_id) REFERENCES jenis_specific_cargo(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -571,6 +609,7 @@ CREATE TABLE rate_ra_jual_specific (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE rate_loading (
+    id                  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     port_id             BIGINT UNSIGNED NOT NULL,
     group_maskapai_id   BIGINT UNSIGNED NOT NULL,
     general_per_kg      DECIMAL(20,4) NOT NULL DEFAULT 0,
@@ -578,20 +617,18 @@ CREATE TABLE rate_loading (
     heavy_per_kg        DECIMAL(20,4) NOT NULL DEFAULT 0,
     heavy_per_koli      DECIMAL(20,4) NOT NULL DEFAULT 0,
     updated_at          DATETIME,
-    PRIMARY KEY (port_id, group_maskapai_id),
+    UNIQUE KEY uq_rl (port_id, group_maskapai_id),
     FOREIGN KEY (port_id)           REFERENCES port(id),
     FOREIGN KEY (group_maskapai_id) REFERENCES group_maskapai(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE rate_loading_specific (
-    port_id                 BIGINT UNSIGNED NOT NULL,
-    group_maskapai_id       BIGINT UNSIGNED NOT NULL,
+    rate_id                 BIGINT UNSIGNED NOT NULL,
     jenis_specific_cargo_id BIGINT UNSIGNED NOT NULL,
     harga_pokok_per_kg      DECIMAL(20,4) NOT NULL DEFAULT 0,
     harga_pokok_per_koli    DECIMAL(20,4) NOT NULL DEFAULT 0,
-    PRIMARY KEY (port_id, group_maskapai_id, jenis_specific_cargo_id),
-    FOREIGN KEY (port_id, group_maskapai_id)
-        REFERENCES rate_loading(port_id, group_maskapai_id) ON DELETE CASCADE,
+    PRIMARY KEY (rate_id, jenis_specific_cargo_id),
+    FOREIGN KEY (rate_id) REFERENCES rate_loading(id) ON DELETE CASCADE,
     FOREIGN KEY (jenis_specific_cargo_id) REFERENCES jenis_specific_cargo(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -904,7 +941,8 @@ CREATE TABLE tt_outgoing (
     is_umum                 TINYINT(1) NOT NULL DEFAULT 1,
 
     maskapai_id             BIGINT UNSIGNED NOT NULL,
-    no_smu                  VARCHAR(30),
+    no_smu                  VARCHAR(30) NOT NULL,
+    no_smu_aktif            VARCHAR(30) GENERATED ALWAYS AS (IF(is_void = 0, no_smu, NULL)) STORED,
     stok_smu_id             BIGINT UNSIGNED,
     flight                  VARCHAR(50),
     beli_dari_vendor        TINYINT(1) NOT NULL DEFAULT 0,
@@ -940,6 +978,7 @@ CREATE TABLE tt_outgoing (
 
     sub_total               DECIMAL(20,4) NOT NULL DEFAULT 0,
     diskon                  DECIMAL(20,4) NOT NULL DEFAULT 0,
+    ppn_persen              DECIMAL(7,4)  NOT NULL DEFAULT 0,
     ppn                     DECIMAL(20,4) NOT NULL DEFAULT 0,
     is_pph_dipotong         TINYINT(1) NOT NULL DEFAULT 0,
     pph_jasa                DECIMAL(20,4) NOT NULL DEFAULT 0,
@@ -960,6 +999,7 @@ CREATE TABLE tt_outgoing (
     KEY idx_tto_port_tgl (port_id, tgl_outgoing),
     KEY idx_tto_konsumen (konsumen_id),
     KEY idx_tto_smu (no_smu),
+    UNIQUE KEY uq_tto_smu_aktif (no_smu_aktif),
     KEY idx_tto_bayar (sts_pembayaran, is_void),
     FOREIGN KEY (port_id)        REFERENCES port(id),
     FOREIGN KEY (company_id)     REFERENCES company(id),
@@ -1012,7 +1052,7 @@ CREATE TABLE tt_outgoing_biaya (
 
 CREATE TABLE tt_outgoing_checklist (
     tt_outgoing_id  BIGINT UNSIGNED PRIMARY KEY,
-    status          ENUM('IN_PROGRESS','COMPLETE') NOT NULL DEFAULT 'IN_PROGRESS',
+    status          ENUM('IN_PROGRESS','COMPLETE') GENERATED ALWAYS AS (IF(is_complete = 1, 'COMPLETE', 'IN_PROGRESS')) STORED,
     is_complete     TINYINT(1) NOT NULL DEFAULT 0,
     tgl_checklist   DATE,
     tgl_update      DATETIME,
@@ -1074,18 +1114,21 @@ CREATE TABLE tt_incoming (
     total_jasa_door         DECIMAL(20,4) NOT NULL DEFAULT 0,
     total_jasa_tampung      DECIMAL(20,4) NOT NULL DEFAULT 0,
     total_jasa_lain         DECIMAL(20,4) NOT NULL DEFAULT 0,
+    ppn_persen              DECIMAL(7,4)  NOT NULL DEFAULT 0,
     ppn                     DECIMAL(20,4) NOT NULL DEFAULT 0,
     is_pph_dipotong         TINYINT(1) NOT NULL DEFAULT 0,
     pph                     DECIMAL(20,4) NOT NULL DEFAULT 0,
     grand_total             DECIMAL(20,4) NOT NULL DEFAULT 0,
+    pokok_warehouse         DECIMAL(20,4) NOT NULL DEFAULT 0,
 
     catatan                 TEXT,
     sts_pembayaran          ENUM('BELUM','DITAGIH','LUNAS','SEBAGIAN') NOT NULL DEFAULT 'BELUM',
     is_void                 TINYINT(1) NOT NULL DEFAULT 0,
     tgl_void                DATE,
     void_by                 BIGINT UNSIGNED,
+    void_alasan             TEXT,
 
-    created_at              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_by              BIGINT UNSIGNED,
     updated_at              DATETIME,
     updated_by              BIGINT UNSIGNED,
@@ -1146,17 +1189,21 @@ CREATE TABLE checklist_incoming (
     jml_kg_manifest     DECIMAL(12,3) NOT NULL DEFAULT 0,
     jml_kg_fisik        DECIMAL(12,3) NOT NULL DEFAULT 0,
     tt_incoming_id      BIGINT UNSIGNED,
-    sts_tt              VARCHAR(20),
+    sts_tt              VARCHAR(20) GENERATED ALWAYS AS (IF(tt_incoming_id IS NULL, 'IN_PROGRESS', 'COMPLETE')) STORED,
     created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_by          BIGINT UNSIGNED,
+    updated_at          DATETIME,
+    updated_by          BIGINT UNSIGNED,
     KEY idx_cki_tgl (port_id, tanggal),
+    KEY idx_cki_smu (no_smu),
     FOREIGN KEY (port_id)        REFERENCES port(id),
     FOREIGN KEY (maskapai_id)    REFERENCES maskapai(id),
     FOREIGN KEY (konsumen_id)    REFERENCES konsumen(id),
     FOREIGN KEY (kota_asal_id)   REFERENCES kota(id),
     FOREIGN KEY (tt_incoming_id) REFERENCES tt_incoming(id),
     FOREIGN KEY (jenis_specific_cargo_id) REFERENCES jenis_specific_cargo(id),
-    FOREIGN KEY (created_by)     REFERENCES app_user(id)
+    FOREIGN KEY (created_by)     REFERENCES app_user(id),
+    FOREIGN KEY (updated_by)     REFERENCES app_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================

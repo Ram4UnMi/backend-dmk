@@ -30,19 +30,28 @@ async function idempotency(req, res, next) {
   const hash = crypto.createHash('sha256')
     .update(req.method + ' ' + path + ' ' + JSON.stringify(req.body || {}))
     .digest('hex');
+  const ttl = Number(process.env.IDEMPOTENCY_TTL_HOURS || 24);
+  const where = 'idempotency_key = ? AND method = ? AND path = ?';
+  const ids = [key, req.method, path];
 
   try {
     await cleanupExpired();
-    const [rows] = await pool.query(
-      'SELECT * FROM idempotency_keys WHERE idempotency_key = ? AND method = ? AND path = ? AND expires_at > NOW()',
-      [key, req.method, path]);
-    if (rows.length) {
-      const stored = rows[0];
-      if (stored.request_hash !== hash) {
+    await pool.query(
+      `DELETE FROM idempotency_keys WHERE ${where}
+         AND (expires_at < NOW() OR (response_status IS NULL AND created_at < NOW() - INTERVAL 5 MINUTE))`, ids);
+    try {
+      await pool.query(
+        `INSERT INTO idempotency_keys (idempotency_key, method, path, request_hash, expires_at)
+         VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))`, [...ids, hash, ttl]);
+    } catch (err) {
+      if (err.code !== 'ER_DUP_ENTRY') throw err;
+      const [[stored]] = await pool.query(
+        `SELECT request_hash, response_status, response_body FROM idempotency_keys WHERE ${where}`, ids);
+      if (stored && stored.request_hash !== hash) {
         return next(new ApiError(409, 'IDEMPOTENCY_KEY_REUSED',
           'Idempotency-Key yang sama dipakai untuk request yang berbeda.'));
       }
-      if (stored.response_status && stored.response_body) {
+      if (stored && stored.response_status && stored.response_body) {
         res.set('Idempotent-Replay', 'true');
         return res.status(stored.response_status).type('application/json').send(stored.response_body);
       }
@@ -54,16 +63,12 @@ async function idempotency(req, res, next) {
     const originalJson = res.json.bind(res);
     res.json = (body) => {
       const status = res.statusCode;
-      if (status < 500) {
-        const ttl = Number(process.env.IDEMPOTENCY_TTL_HOURS || 24);
-        pool.query(
-          `INSERT IGNORE INTO idempotency_keys
-             (idempotency_key, method, path, request_hash, response_status, response_body, expires_at)
-           VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))`,
-          [key, req.method, path, hash, status, JSON.stringify(body), ttl]
-        ).catch(() => { /* abaikan */ });
-      }
-      return originalJson(body);
+      const saved = status < 500
+        ? pool.query(`UPDATE idempotency_keys SET response_status = ?, response_body = ? WHERE ${where}`,
+          [status, JSON.stringify(body), ...ids])
+        : pool.query(`DELETE FROM idempotency_keys WHERE ${where}`, ids);
+      saved.catch(() => {}).then(() => originalJson(body));
+      return res;
     };
     return next();
   } catch (err) {

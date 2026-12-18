@@ -13,6 +13,19 @@ const pool = mysql.createPool({
   keepAliveInitialDelay: 0,
   decimalNumbers: false, // DECIMAL dikembalikan sebagai string agar presisi uang aman
   dateStrings: true,     // DATE/DATETIME dikembalikan sebagai string 'YYYY-MM-DD'
+  typeCast(field, next) {
+    if (field.type === 'TINY' && field.length === 1) {
+      const v = field.string();
+      return v === null ? null : v === '1';
+    }
+    return next();
+  },
+});
+
+pool.on('connection', (conn) => {
+  conn.query("SET time_zone = '+00:00'", (err) => {
+    if (err) conn.destroy();
+  });
 });
 
 /** Jalankan fn(conn) di dalam satu transaksi; commit bila sukses, rollback bila error. */
