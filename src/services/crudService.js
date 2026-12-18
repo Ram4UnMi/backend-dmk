@@ -5,6 +5,8 @@ const { pickFields, parsePagination, buildWhere, buildOrder, coerce } = require(
 const resources = require('../config/resources');
 const aturan = require('./aturanMaster');
 const aturanRates = require('./aturanRates');
+const aturanFinance = require('./aturanFinance');
+const aturanAccounting = require('./aturanAccounting');
 
 const byTable = new Map(resources.map((r) => [r.table, r]));
 
@@ -253,6 +255,8 @@ async function create(resource, body, scope, ctx) {
       await insertChildren(conn, resource, pkRaw, body || {});
     await aturan.periksa(conn, resource.table, pkRaw);
     await aturanRates.periksa(conn, resource.table, pkRaw);
+    await aturanFinance.periksa(conn, resource.table, pkRaw);
+    await aturanAccounting.periksa(conn, resource.table, pkRaw);
     const row = stripSensitive(resource, await fetchRow(conn, resource, pkRaw));
     if (row && (resource.children || []).length && pkCols(resource).length === 1)
       Object.assign(row, await getChildren(conn, resource, pkRaw, scope && scope.akses));
@@ -298,6 +302,8 @@ async function update(resource, id, body, { partial = false } = {}, scope, ctx) 
       await syncChildren(conn, resource, existing[0][resource.pk], body || {}, scope && scope.akses);
     await aturan.periksa(conn, resource.table, pkTetap);
     await aturanRates.periksa(conn, resource.table, pkTetap);
+    await aturanFinance.periksa(conn, resource.table, pkTetap);
+    await aturanAccounting.periksa(conn, resource.table, pkTetap);
     const row = stripSensitive(resource, await fetchRow(conn, resource, id));
     if (row && (resource.children || []).length && pkCols(resource).length === 1)
       Object.assign(row, await getChildren(conn, resource, existing[0][resource.pk], scope && scope.akses));
