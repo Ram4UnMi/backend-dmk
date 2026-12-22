@@ -1800,17 +1800,3 @@ CREATE TABLE approval_request (
     FOREIGN KEY (attendance_id) REFERENCES attendance(id),
     FOREIGN KEY (approver_id)   REFERENCES employee(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS idempotency_keys (
-    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    idempotency_key VARCHAR(100) NOT NULL,
-    method          VARCHAR(10)  NOT NULL,
-    path            VARCHAR(300) NOT NULL,
-    request_hash    CHAR(64)     NOT NULL,
-    response_status INT NULL,
-    response_body   MEDIUMTEXT NULL,
-    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    expires_at      DATETIME NULL,
-    UNIQUE KEY uq_idem (idempotency_key, method, path),
-    KEY idx_idem_expires (expires_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
