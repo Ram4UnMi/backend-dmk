@@ -77,6 +77,7 @@ async function siapkan(conn: Conn, body: unknown, akses: number[]) {
     potongPph,
     smu: isian.map((x, i) => ({
       groupMaskapaiId: Number(checklist[i].group_maskapai_id),
+      maskapaiId: Number(checklist[i].maskapai_id),
       koli: Number(checklist[i].jml_koli_fisik),
       kg: checklist[i].jml_kg_fisik,
       printSmu: x.print_smu as boolean,

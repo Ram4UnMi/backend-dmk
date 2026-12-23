@@ -356,6 +356,14 @@ module.exports = [
     "pk": false
    },
    {
+    "name": "maps_url",
+    "type": "string",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "nullable": true
+   },
+   {
     "name": "zona_waktu",
     "type": "string",
     "required": false,
@@ -1521,6 +1529,13 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false
+   },
+   {
+    "name": "biaya_lain",
+    "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false
    }
   ],
   "searchable": [],
@@ -2022,6 +2037,30 @@ module.exports = [
     "required": false,
     "auto": false,
     "pk": false
+   },
+   {
+    "name": "berlaku_dari",
+    "type": "date",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "nullable": true
+   },
+   {
+    "name": "berlaku_sampai",
+    "type": "date",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "nullable": true
+   },
+   {
+    "name": "keterangan_mou",
+    "type": "string",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "nullable": true
    }
   ],
   "searchable": [],
@@ -2594,6 +2633,11 @@ module.exports = [
     "key": "surcharge",
     "table": "rate_incoming_wh_surcharge",
     "fk": "port_id"
+   },
+   {
+    "key": "handling_maskapai",
+    "table": "rate_incoming_wh_handling_maskapai",
+    "fk": "port_id"
    }
   ]
  },
@@ -2659,6 +2703,43 @@ module.exports = [
     "auto": false,
     "pk": true,
     "fk": "group_maskapai"
+   },
+   {
+    "name": "handling_per_kg",
+    "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false
+   }
+  ],
+  "searchable": [],
+  "children": []
+ },
+ {
+  "slug": "rate-incoming-wh-handling-maskapai",
+  "table": "rate_incoming_wh_handling_maskapai",
+  "module": "rates",
+  "section": "RATES - INCOMING",
+  "pk": [
+   "port_id",
+   "maskapai_id"
+  ],
+  "fields": [
+   {
+    "name": "port_id",
+    "type": "integer",
+    "required": true,
+    "auto": false,
+    "pk": true,
+    "fk": "rate_incoming_wh"
+   },
+   {
+    "name": "maskapai_id",
+    "type": "integer",
+    "required": true,
+    "auto": false,
+    "pk": true,
+    "fk": "maskapai"
    },
    {
     "name": "handling_per_kg",
@@ -2769,6 +2850,11 @@ module.exports = [
     "key": "surcharge",
     "table": "rate_outgoing_wh_surcharge",
     "fk": "port_id"
+   },
+   {
+    "key": "handling_pokok_maskapai",
+    "table": "rate_outgoing_wh_handling_pokok_maskapai",
+    "fk": "port_id"
    }
   ]
  },
@@ -2834,6 +2920,43 @@ module.exports = [
     "auto": false,
     "pk": true,
     "fk": "group_maskapai"
+   },
+   {
+    "name": "handling_per_kg",
+    "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false
+   }
+  ],
+  "searchable": [],
+  "children": []
+ },
+ {
+  "slug": "rate-outgoing-wh-handling-pokok-maskapai",
+  "table": "rate_outgoing_wh_handling_pokok_maskapai",
+  "module": "rates",
+  "section": "RATES - OUTGOING WAREHOUSE",
+  "pk": [
+   "port_id",
+   "maskapai_id"
+  ],
+  "fields": [
+   {
+    "name": "port_id",
+    "type": "integer",
+    "required": true,
+    "auto": false,
+    "pk": true,
+    "fk": "rate_outgoing_wh"
+   },
+   {
+    "name": "maskapai_id",
+    "type": "integer",
+    "required": true,
+    "auto": false,
+    "pk": true,
+    "fk": "maskapai"
    },
    {
     "name": "handling_per_kg",

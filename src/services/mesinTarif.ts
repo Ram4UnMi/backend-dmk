@@ -70,6 +70,15 @@ export type LembarOutgoing = {
   smu: { awalKg?: Desimal; akhirKg?: Desimal; jual: Desimal; pokok: Desimal; minimum: Desimal }[];
   dok: { jual: Desimal; pokok: Desimal };
   surchargePersen: Desimal;
+  // Biaya lain surcharge specific, per kg berat dikenakan, masuk pokok & jual (asumsi bawaan).
+  surchargeBiayaLainPerKg?: Desimal;
+  // Diskon per maskapai yang berlaku pada tanggal TT (dipilih cariTarif); kosong = tidak ada.
+  diskonMaskapai?: {
+    persen: Desimal;
+    berlakuDari: string | null;
+    berlakuSampai: string | null;
+    keteranganMou: string | null;
+  } | null;
   surchargeKota: { jualMinim: Desimal; jualNormal: Desimal; pokokMinim: Desimal; pokokNormal: Desimal } | null;
   ohc: Charge | null;
   thc: Charge | null;
@@ -128,6 +137,13 @@ export type HasilOutgoing = {
   biaya: BarisBiaya[];
   sub_total: string;
   diskon: string;
+  diskon_terjadwal: {
+    persen: string;
+    nilai: string;
+    berlaku_dari: string | null;
+    berlaku_sampai: string | null;
+    keterangan_mou: string | null;
+  } | null;
   ppn_persen: string;
   ppn: string;
   pph_jasa: string;
@@ -194,14 +210,15 @@ export function hitungOutgoing(t: LembarOutgoing, isi: IsianOutgoing): HasilOutg
 
   const sk = t.surchargeKota;
   const surchargePersen = sk ? 0n : desimal(t.surchargePersen);
+  const biayaLain = kali(berat, desimal(t.surchargeBiayaLainPerKg));
   if (sk) {
     tetap(
       'SURCHARGE',
-      maks(kali(berat, desimal(sk.pokokNormal)), desimal(sk.pokokMinim)),
-      maks(kali(berat, desimal(sk.jualNormal)), desimal(sk.jualMinim)),
+      maks(kali(berat, desimal(sk.pokokNormal)), desimal(sk.pokokMinim)) + biayaLain,
+      maks(kali(berat, desimal(sk.jualNormal)), desimal(sk.jualMinim)) + biayaLain,
     );
   } else {
-    tetap('SURCHARGE', persen(surchargePersen, smuPokok), persen(surchargePersen, smuJual));
+    tetap('SURCHARGE', persen(surchargePersen, smuPokok) + biayaLain, persen(surchargePersen, smuJual) + biayaLain);
   }
   tetap('DOK', desimal(t.dok.pokok), desimal(t.dok.jual));
 
@@ -262,7 +279,10 @@ export function hitungOutgoing(t: LembarOutgoing, isi: IsianOutgoing): HasilOutg
   const nilaiJual = (grup?: 'JASA') =>
     jumlah(biaya.filter((b) => !grup || KOMPONEN[b.komponen] === grup).map((b) => desimal(b.nilai_jual)));
   const subTotal = nilaiJual();
-  const diskon = desimal(isi.diskon);
+  const diskonManual = desimal(isi.diskon);
+  const dm = t.diskonMaskapai ?? null;
+  const diskonTerjadwal = dm ? persen(desimal(dm.persen), smuJual) : 0n;
+  const diskon = diskonManual + diskonTerjadwal;
   const persenPajak = persenPpn(t.ppnKategori, isi.tanggal);
   const ppn = persen(persenPajak, subTotal - diskon);
   const pph = isi.potongPph ? persen(PPH_PERSEN, nilaiJual('JASA')) : 0n;
@@ -348,6 +368,15 @@ export function hitungOutgoing(t: LembarOutgoing, isi: IsianOutgoing): HasilOutg
     biaya,
     sub_total: teks(subTotal),
     diskon: teks(diskon),
+    diskon_terjadwal: dm
+      ? {
+          persen: teks(desimal(dm.persen)),
+          nilai: teks(diskonTerjadwal),
+          berlaku_dari: dm.berlakuDari,
+          berlaku_sampai: dm.berlakuSampai,
+          keterangan_mou: dm.keteranganMou,
+        }
+      : null,
     ppn_persen: teks(persenPajak),
     ppn: teks(ppn),
     pph_jasa: teks(pph),
@@ -362,6 +391,8 @@ export type LembarIncoming = {
   pokokPrintSmu: Desimal;
   surchargeWhPersen: Desimal;
   handlingPerKg: Record<number, Desimal>;
+  // Tarif handling incoming per maskapai; menang atas tarif per group bila barisnya ada.
+  handlingMaskapaiPerKg?: Record<number, Desimal>;
   diskonAdmin: Desimal;
   diskonPerKg: Desimal;
   ppnKategori: KategoriPpn;
@@ -377,6 +408,7 @@ export type IsianIncoming = {
   potongPph: boolean;
   smu: {
     groupMaskapaiId: number;
+    maskapaiId?: number;
     koli: number;
     kg: Desimal;
     printSmu: boolean;
@@ -425,7 +457,18 @@ export function hitungIncoming(t: LembarIncoming, isi: IsianIncoming): HasilInco
   const dikenakan = minim ? tarifMinim : kali(kg, tarifKg);
   const persenWh = desimal(t.surchargeWhPersen);
   const surchargeWh = persen(persenWh, dikenakan);
-  const handling = jumlah(isi.smu.map((s) => kali(desimal(s.kg), desimal(t.handlingPerKg[s.groupMaskapaiId]))));
+  const handling = jumlah(
+    isi.smu.map((s) =>
+      kali(
+        desimal(s.kg),
+        desimal(
+          s.maskapaiId != null && t.handlingMaskapaiPerKg && s.maskapaiId in t.handlingMaskapaiPerKg
+            ? t.handlingMaskapaiPerKg[s.maskapaiId]
+            : t.handlingPerKg[s.groupMaskapaiId],
+        ),
+      ),
+    ),
+  );
   const print = isi.smu.map((s) => (s.printSmu ? desimal(t.pokokPrintSmu) : 0n));
   const jasa = (k: 'door' | 'tampung' | 'lain') =>
     jumlah(isi.smu.map((s) => kali(desimal(s[k].qty), desimal(s[k].tarif))));

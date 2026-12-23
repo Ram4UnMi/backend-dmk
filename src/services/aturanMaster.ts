@@ -111,6 +111,26 @@ export function cekRentang(field: string, rows: RowDataPacket[]) {
   });
 }
 
+// Tautan Google Maps hasil fitur Bagikan; dibatasi domain Google agar tidak jadi iframe sembarangan.
+export function mapsUrlValid(nilai: unknown): boolean {
+  if (nilai == null || String(nilai).trim() === '') return true;
+  let u: URL;
+  try {
+    u = new URL(String(nilai).trim());
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'https:') return false;
+  const host = u.hostname.toLowerCase();
+  if (host === 'maps.app.goo.gl') return true;
+  if (host === 'goo.gl') return u.pathname.startsWith('/maps');
+  if (host === 'maps.google.com' || host.startsWith('maps.google.')) return true;
+  if (host === 'www.google.com' || host === 'google.com' || host.startsWith('www.google.') || host.startsWith('google.')) {
+    return u.pathname.startsWith('/maps');
+  }
+  return false;
+}
+
 const sudahBerTt = () => new ApiError(409, 'SUDAH_BER_TT', 'Checklist sudah dibuatkan TT Incoming; void TT dulu.');
 
 const PERIKSA: Record<string, (conn: Conn, id: unknown) => Promise<void>> = {
@@ -144,6 +164,33 @@ const PERIKSA: Record<string, (conn: Conn, id: unknown) => Promise<void>> = {
          JOIN konsumen k ON k.id = d.konsumen_id JOIN maskapai m ON m.id = d.maskapai_id
         WHERE d.konsumen_id = ? AND m.port_id <> k.port_id LIMIT 1`, [id]);
     if (beda.length) throw tolak('maskapai_diskon', 'maskapai harus dari port yang sama dengan konsumen');
+    // Satu baris per periode diskon (MOU bisa dijadwalkan); periode sesama maskapai tidak boleh tumpang tindih.
+    // Tanggal kosong = tak terbatas (data lama berlaku selalu).
+    const [diskon] = await conn.query<RowDataPacket[]>(
+      `SELECT maskapai_id, diskon_persen, berlaku_dari, berlaku_sampai FROM konsumen_maskapai_diskon
+        WHERE konsumen_id = ? ORDER BY maskapai_id, berlaku_dari`, [id]);
+    for (const d of diskon) {
+      if (!(Number(d.diskon_persen) >= 0 && Number(d.diskon_persen) <= 100)) {
+        throw tolak('maskapai_diskon', 'diskon_persen harus 0 sampai 100');
+      }
+      if (d.berlaku_dari && d.berlaku_sampai && String(d.berlaku_dari) > String(d.berlaku_sampai)) {
+        throw tolak('maskapai_diskon', 'berlaku_dari tidak boleh sesudah berlaku_sampai');
+      }
+    }
+    for (let i = 0; i < diskon.length; i++) {
+      for (let j = i + 1; j < diskon.length; j++) {
+        const a = diskon[i];
+        const b = diskon[j];
+        if (a.maskapai_id !== b.maskapai_id) continue;
+        const aDari = a.berlaku_dari ? String(a.berlaku_dari) : '0000-01-01';
+        const aSampai = a.berlaku_sampai ? String(a.berlaku_sampai) : '9999-12-31';
+        const bDari = b.berlaku_dari ? String(b.berlaku_dari) : '0000-01-01';
+        const bSampai = b.berlaku_sampai ? String(b.berlaku_sampai) : '9999-12-31';
+        if (aDari <= bSampai && bDari <= aSampai) {
+          throw tolak('maskapai_diskon', 'periode diskon untuk maskapai yang sama tumpang tindih');
+        }
+      }
+    }
   },
   async group_maskapai(conn, id) {
     const [[g]] = await conn.query<RowDataPacket[]>('SELECT divisor_berat_volume FROM group_maskapai WHERE id = ?', [id]);
@@ -151,7 +198,12 @@ const PERIKSA: Record<string, (conn: Conn, id: unknown) => Promise<void>> = {
   },
   async port(conn, id) {
     const [[p]] = await conn.query<RowDataPacket[]>(
-      'SELECT p.kategori, h.kategori AS kategori_induk FROM port p LEFT JOIN port h ON h.id = p.head_office_id WHERE p.id = ?', [id]);
+      `SELECT p.kategori, p.lat, p.lng, p.radius_m, p.maps_url, h.kategori AS kategori_induk
+         FROM port p LEFT JOIN port h ON h.id = p.head_office_id WHERE p.id = ?`, [id]);
+    if (p.lat != null && !(Number(p.lat) >= -90 && Number(p.lat) <= 90)) throw tolak('lat', 'harus -90 sampai 90');
+    if (p.lng != null && !(Number(p.lng) >= -180 && Number(p.lng) <= 180)) throw tolak('lng', 'harus -180 sampai 180');
+    if (p.radius_m != null && !(Number(p.radius_m) >= 0)) throw tolak('radius_m', 'tidak boleh negatif');
+    if (!mapsUrlValid(p.maps_url)) throw tolak('maps_url', 'harus tautan Google Maps (https) hasil fitur Bagikan');
     if (p.kategori !== 'AGENT') return;
     if (p.kategori_induk !== 'CENTER') throw tolak('head_office_id', 'Port Agent wajib berada di bawah Port Center');
     const [bawahan] = await conn.query<RowDataPacket[]>('SELECT 1 FROM port WHERE head_office_id = ? LIMIT 1', [id]);

@@ -15,9 +15,15 @@ const PERIKSA: Record<string, (conn: Conn, id: unknown) => Promise<void>> = {
     if (await ada(conn, `SELECT 1 FROM rate_ra_pokok r JOIN vendor_ra v ON v.id = r.vendor_ra_id
         WHERE r.id = ? AND v.port_id <> r.port_id`, id)) throw tolak('vendor_ra_id', PORT_LAIN);
   },
+  async rate_incoming_wh(conn, id) {
+    if (await ada(conn, `SELECT 1 FROM rate_incoming_wh_handling_maskapai h JOIN maskapai m ON m.id = h.maskapai_id
+        WHERE h.port_id = ? AND m.port_id <> h.port_id`, id)) throw tolak('handling_maskapai', `maskapai ${PORT_LAIN}`);
+  },
   async rate_outgoing_wh(conn, id) {
     if (await ada(conn, `SELECT 1 FROM rate_outgoing_wh_handling_jual h JOIN maskapai m ON m.id = h.maskapai_id
         WHERE h.port_id = ? AND m.port_id <> h.port_id`, id)) throw tolak('handling_jual', `maskapai ${PORT_LAIN}`);
+    if (await ada(conn, `SELECT 1 FROM rate_outgoing_wh_handling_pokok_maskapai h JOIN maskapai m ON m.id = h.maskapai_id
+        WHERE h.port_id = ? AND m.port_id <> h.port_id`, id)) throw tolak('handling_pokok_maskapai', `maskapai ${PORT_LAIN}`);
     if (await ada(conn, `SELECT 1 FROM rate_outgoing_wh_jual_khusus j JOIN konsumen k ON k.id = j.konsumen_id
         WHERE j.port_id = ? AND k.port_id <> j.port_id`, id)) throw tolak('jual_khusus', `konsumen ${PORT_LAIN}`);
   },

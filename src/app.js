@@ -24,6 +24,7 @@ const { hakAksesRouter } = require('./auth/hak-akses');
 const { auditRouter } = require('./auth/audit');
 const { tolakSemua } = require('./auth/izin');
 const { ttOutgoingRouter, ttIncomingRouter, cargoRouter } = require('./routes/cargo');
+const { ratesRouter } = require('./routes/rates');
 
 const app = express();
 app.disable('x-powered-by');
@@ -97,6 +98,7 @@ app.use('/api/v1/document-counter', strictLimiter, tolakSemua, counterRouter);
 app.use('/api/v1/tt-outgoing', ttOutgoingRouter);
 app.use('/api/v1/tt-incoming', ttIncomingRouter);
 app.use('/api/v1', cargoRouter);
+app.use('/api/v1', ratesRouter);
 app.use('/api/v1', buildResourceRoutes());
 
 app.use(notFound);

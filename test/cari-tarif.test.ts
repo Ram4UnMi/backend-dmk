@@ -30,6 +30,7 @@ async function buat(url: string, body: object) {
 const KETENTUAN = [{ jenis: 'DIRECT' }, { jenis: 'TRANSIT' }];
 const galat = (kode: string) => (e: unknown) => e instanceof GalatTarif && e.kode === kode;
 const konteks = (o: Partial<Parameters<typeof cariTarifOutgoing>[1]> = {}) => ({
+  tanggal: '2026-11-20',
   portId: port,
   kotaAsalId: asal,
   kotaTujuanId: tujuanB,
@@ -144,6 +145,8 @@ describe('cari tarif Outgoing', () => {
       smu: [{ jual: '7000.0000', pokok: '6000.0000', minimum: '50000.0000' }],
       dok: { jual: '25000.0000', pokok: '20000.0000' },
       surchargePersen: '50.0000',
+      surchargeBiayaLainPerKg: '0.0000',
+      diskonMaskapai: null,
       surchargeKota: null,
       ohc: { perhitungan: 'BERAT_VOLUME', tarif: '180.0000' },
       thc: null,
@@ -236,6 +239,7 @@ describe('cari tarif Incoming', () => {
       pokokPrintSmu: '999.9000',
       surchargeWhPersen: '10.0000',
       handlingPerKg: { [group]: '100.0000' },
+      handlingMaskapaiPerKg: {},
       diskonAdmin: '500.0000',
       diskonPerKg: '100.0000',
       ppnKategori: 'UMUM',

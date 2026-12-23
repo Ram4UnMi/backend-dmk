@@ -218,7 +218,7 @@ async function siapkan(conn: Conn, body: unknown, akses: number[]) {
   const tanggal = tanggalIsi(b.tgl_outgoing, 'tgl_outgoing', await zonaPort(conn, portId));
 
   const lembar = await cariTarifOutgoing(conn, {
-    portId, kotaAsalId, kotaTujuanId, maskapaiId, konsumenId, jenisSpecificCargoId: jenisId, vendorId,
+    tanggal, portId, kotaAsalId, kotaTujuanId, maskapaiId, konsumenId, jenisSpecificCargoId: jenisId, vendorId,
   });
   const hasil = hitungOutgoing(lembar, {
     tanggal,

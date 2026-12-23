@@ -24,6 +24,8 @@ const yangTerisi = (...nilai: (Desimal | null | undefined)[]) =>
   nilai.find((n) => n != null && desimal(n) !== 0n) ?? '0';
 
 export type KonteksOutgoing = {
+  // Tanggal TT (YYYY-MM-DD) untuk memilih diskon per maskapai yang berlaku.
+  tanggal: string;
   portId: number;
   kotaAsalId: number;
   kotaTujuanId: number;
@@ -95,8 +97,23 @@ export async function cariTarifOutgoing(conn: Conn, k: KonteksOutgoing): Promise
       ? undefined
       : await satu(
           conn,
-          'SELECT surcharge_persen FROM maskapai_surcharge_specific WHERE maskapai_id = ? AND jenis_specific_cargo_id = ?',
+          'SELECT surcharge_persen, biaya_lain FROM maskapai_surcharge_specific WHERE maskapai_id = ? AND jenis_specific_cargo_id = ?',
           [k.maskapaiId, jenis],
+        );
+  // Diskon per maskapai yang berlaku pada tanggal TT; tanggal kosong = berlaku selalu.
+  // Di luar periode tidak ada baris yang cocok, diskonnya 0 (tidak jatuh ke diskon umum).
+  const diskonMaskapai =
+    k.konsumenId == null
+      ? undefined
+      : await satu(
+          conn,
+          `SELECT diskon_persen, berlaku_dari, berlaku_sampai, keterangan_mou
+             FROM konsumen_maskapai_diskon
+            WHERE konsumen_id = ? AND maskapai_id = ?
+              AND (berlaku_dari IS NULL OR berlaku_dari <= ?)
+              AND (berlaku_sampai IS NULL OR berlaku_sampai >= ?)
+            ORDER BY berlaku_dari DESC LIMIT 1`,
+          [k.konsumenId, k.maskapaiId, k.tanggal, k.tanggal],
         );
   const surchargeKota =
     jenis == null || !jual
@@ -157,11 +174,18 @@ export async function cariTarifOutgoing(conn: Conn, k: KonteksOutgoing): Promise
       WHERE h.port_id = ? AND h.maskapai_id = ?`,
     [k.kotaTujuanId, k.portId, k.maskapaiId],
   );
-  const handlingPokok = await satu(
+  const handlingPokokMaskapai = await satu(
     conn,
-    'SELECT handling_per_kg FROM rate_outgoing_wh_handling_pokok WHERE port_id = ? AND group_maskapai_id = ?',
-    [k.portId, group],
+    'SELECT handling_per_kg FROM rate_outgoing_wh_handling_pokok_maskapai WHERE port_id = ? AND maskapai_id = ?',
+    [k.portId, k.maskapaiId],
   );
+  const handlingPokok =
+    handlingPokokMaskapai ??
+    (await satu(
+      conn,
+      'SELECT handling_per_kg FROM rate_outgoing_wh_handling_pokok WHERE port_id = ? AND group_maskapai_id = ?',
+      [k.portId, group],
+    ));
   const khusus =
     k.konsumenId == null
       ? undefined
@@ -191,6 +215,15 @@ export async function cariTarifOutgoing(conn: Conn, k: KonteksOutgoing): Promise
       pokok: yangTerisi(vendor?.harga_pokok_dok, jual?.harga_pokok_dok, pokok?.harga_pokok_dok),
     },
     surchargePersen: surchargePersen?.surcharge_persen ?? '0',
+    surchargeBiayaLainPerKg: surchargePersen?.biaya_lain ?? '0',
+    diskonMaskapai: diskonMaskapai
+      ? {
+          persen: diskonMaskapai.diskon_persen,
+          berlakuDari: diskonMaskapai.berlaku_dari ?? null,
+          berlakuSampai: diskonMaskapai.berlaku_sampai ?? null,
+          keteranganMou: diskonMaskapai.keterangan_mou ?? null,
+        }
+      : null,
     surchargeKota: surchargeKota
       ? {
           jualMinim: surchargeKota.harga_jual_minim,
@@ -257,6 +290,11 @@ export async function cariTarifIncoming(conn: Conn, k: KonteksIncoming): Promise
     'SELECT group_maskapai_id, handling_per_kg FROM rate_incoming_wh_handling WHERE port_id = ?',
     [k.portId],
   );
+  const handlingMaskapai = await semua(
+    conn,
+    'SELECT maskapai_id, handling_per_kg FROM rate_incoming_wh_handling_maskapai WHERE port_id = ?',
+    [k.portId],
+  );
   const konsumen =
     k.konsumenId == null
       ? undefined
@@ -273,6 +311,7 @@ export async function cariTarifIncoming(conn: Conn, k: KonteksIncoming): Promise
     pokokPrintSmu: wh.pokok_biaya_print_smu,
     surchargeWhPersen: surcharge?.surcharge_persen ?? '0',
     handlingPerKg: Object.fromEntries(handling.map((h) => [h.group_maskapai_id, h.handling_per_kg])),
+    handlingMaskapaiPerKg: Object.fromEntries(handlingMaskapai.map((h) => [h.maskapai_id, h.handling_per_kg])),
     diskonAdmin: konsumen?.disk_admin_wh_incoming ?? '0',
     diskonPerKg: konsumen?.disk_wh_per_kg_incoming ?? '0',
     ppnKategori: (konsumen?.ppn_kategori as KategoriPpn | undefined) ?? 'BESARAN_TERTENTU',

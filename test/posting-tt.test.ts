@@ -19,7 +19,7 @@ function hasil(o: Partial<HasilOutgoing> = {}): HasilOutgoing {
     pjkp2u_cis_kg: null, selisih_pjkp2u_cis_kg: null, harga_minimum_smu: '0.0000', rincian_per_kg: [],
     tarif_per_kg: '0.0000',
     surcharge_persen: '0.0000', surcharge_wh_persen: '0.0000', biaya: [],
-    sub_total: '0.0000', diskon: '0.0000', ppn_persen: '0.0000', ppn: '0.0000', pph_jasa: '0.0000', grand_total: '0.0000',
+    sub_total: '0.0000', diskon: '0.0000', diskon_terjadwal: null, ppn_persen: '0.0000', ppn: '0.0000', pph_jasa: '0.0000', grand_total: '0.0000',
     ...o,
   };
 }
