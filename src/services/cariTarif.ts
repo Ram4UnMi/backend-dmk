@@ -138,7 +138,7 @@ export async function cariTarifOutgoing(conn: Conn, k: KonteksOutgoing): Promise
 
   const wh = await satu(
     conn,
-    'SELECT pokok_biaya_admin, pokok_per_kg, jual_umum_per_kg FROM rate_outgoing_wh WHERE port_id = ?',
+    'SELECT pokok_biaya_admin, pokok_per_kg, pokok_pjkp2u_per_kg, jual_umum_per_kg FROM rate_outgoing_wh WHERE port_id = ?',
     [k.portId],
   );
   const whSurcharge =
@@ -226,6 +226,8 @@ export async function cariTarifOutgoing(conn: Conn, k: KonteksOutgoing): Promise
           pokokAdmin: wh?.pokok_biaya_admin ?? '0',
         }
       : null,
+    pjkp2uPokokPerKg: wh?.pokok_pjkp2u_per_kg ?? '0',
+    jasterPokokPerKg: wh?.pokok_per_kg ?? '0',
     surchargeWh: { persen: whSurcharge?.surcharge_persen ?? '0', jualUmumPerKg: wh?.jual_umum_per_kg ?? '0' },
     ppnKategori: (konsumen?.ppn_kategori as KategoriPpn | undefined) ?? 'BESARAN_TERTENTU',
   };

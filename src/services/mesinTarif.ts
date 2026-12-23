@@ -23,6 +23,7 @@ export const KOMPONEN = {
   HANDLING: 'JASA',
   SURCHARGE_WH: 'JASA',
   RA: 'JASA',
+  PJKP2U: 'JASA',
   PACKING: 'JASA',
   EXTRA_LOADING: 'JASA',
   DOOR: 'JASA',
@@ -77,6 +78,10 @@ export type LembarOutgoing = {
   ra: { general: Desimal; heavyBatasKg: Desimal; heavy: Desimal; specific: Desimal | null };
   handling: { jual: Desimal; pokok: Desimal } | null;
   jasa: { jualPerKg: Desimal; jualAdmin: Desimal; pokokPerKg: Desimal; pokokAdmin: Desimal } | null;
+  // Tarif pokok per kg dari rate_outgoing_wh; selalu terisi dari cariTarif walau konsumen bukan khusus.
+  // pjkp2uPokokPerKg sudah termasuk PPN di tarif tersimpan, jangan ditambah PPN lagi.
+  pjkp2uPokokPerKg?: Desimal;
+  jasterPokokPerKg?: Desimal;
   surchargeWh: { persen: Desimal; jualUmumPerKg: Desimal };
   ppnKategori: KategoriPpn;
 };
@@ -91,15 +96,32 @@ export type IsianOutgoing = {
   manual: { komponen: string; jual: Desimal; pokok: Desimal }[];
   diskon: Desimal;
   potongPph: boolean;
+  // Kg PJKP2U/CIS satu kolom, input manual pengguna; null/kosong = perilaku lama persis.
+  pjkp2uCisKg?: Desimal | null;
 };
 
 export type BarisBiaya = { komponen: KodeKomponen; qty: string; tarif: string; nilai_pokok: string; nilai_jual: string };
+
+export type RincianPerKg = {
+  kode: 'SMU' | 'PJKP2U_CIS' | 'JASTER' | 'HANDLING' | 'JASPER_RA';
+  label: string;
+  basis_kg: string;
+  tarif_pokok_per_kg: string;
+  tarif_jual_per_kg: string;
+  nilai_pokok: string;
+  nilai_jual: string;
+  keterangan?: string;
+};
 
 export type HasilOutgoing = {
   barang: { kg_per_koli: string; jumlah_kg: string }[];
   total_koli: number;
   total_berat_kg: string;
   berat_dikenakan_kg: string;
+  pjkp2u_cis_kg: string | null;
+  selisih_pjkp2u_cis_kg: string | null;
+  harga_minimum_smu: string;
+  rincian_per_kg: RincianPerKg[];
   tarif_per_kg: string;
   surcharge_persen: string;
   surcharge_wh_persen: string;
@@ -198,12 +220,28 @@ export function hitungOutgoing(t: LembarOutgoing, isi: IsianOutgoing): HasilOutg
 
   const batasHeavy = desimal(t.ra.heavyBatasKg);
   const heavy = batasHeavy > 0n && isi.barang.some((b) => desimal(b.beratKg) > batasHeavy);
-  perKg('RA', berat, t.ra.specific ?? (heavy ? t.ra.heavy : t.ra.general), '0');
+  const tarifRa = t.ra.specific ?? (heavy ? t.ra.heavy : t.ra.general);
+  perKg('RA', berat, tarifRa, '0');
 
   if (t.handling) perKg('HANDLING', berat, t.handling.jual, t.handling.pokok);
+
+  // PJKP2U/CIS satu kolom manual: basis biaya pokok PJKP2U dan Jaster saja.
+  // Nilai jual/tagihan konsumen tidak diubah (basis tagihan masih ambigu).
+  const manual = isi.pjkp2uCisKg == null || isi.pjkp2uCisKg === '' ? null : desimal(isi.pjkp2uCisKg);
+  const tarifPjkp2u = desimal(t.pjkp2uPokokPerKg);
+  const tarifJaster = t.jasa ? desimal(t.jasa.pokokPerKg) : desimal(t.jasterPokokPerKg);
+  if (manual !== null) catat('PJKP2U', manual, tarifPjkp2u, kali(manual, tarifPjkp2u), 0n);
   if (t.jasa) {
-    perKg('JASA', berat, t.jasa.jualPerKg, t.jasa.pokokPerKg);
+    if (manual === null) {
+      perKg('JASA', berat, t.jasa.jualPerKg, t.jasa.pokokPerKg);
+    } else {
+      // qty = basis pokok (manual) dan tarif = tarif pokok Jaster agar nilai_pokok = qty x tarif terbaca;
+      // nilai jual tetap basis berat dikenakan seperti sebelumnya (lihat rincian_per_kg).
+      catat('JASA', manual, tarifJaster, kali(manual, tarifJaster), kali(berat, desimal(t.jasa.jualPerKg)));
+    }
     tetap('DOK_JASA', desimal(t.jasa.pokokAdmin), desimal(t.jasa.jualAdmin));
+  } else if (manual !== null && tarifJaster > 0n) {
+    catat('JASA', manual, tarifJaster, kali(manual, tarifJaster), 0n);
   }
   const persenWh = desimal(t.surchargeWh.persen);
   tetap('SURCHARGE_WH', 0n, persen(persenWh, berat, desimal(t.surchargeWh.jualUmumPerKg)));
@@ -229,11 +267,81 @@ export function hitungOutgoing(t: LembarOutgoing, isi: IsianOutgoing): HasilOutg
   const ppn = persen(persenPajak, subTotal - diskon);
   const pph = isi.potongPph ? persen(PPH_PERSEN, nilaiJual('JASA')) : 0n;
 
+  const rincian: RincianPerKg[] = [
+    {
+      kode: 'SMU',
+      label: 'SMU',
+      basis_kg: teks(berat, 3),
+      tarif_pokok_per_kg: teks(desimal(smu.pokok)),
+      tarif_jual_per_kg: teks(tarifSmu),
+      nilai_pokok: teks(smuPokok),
+      nilai_jual: teks(smuJual),
+      ...(smuJual > kali(berat, tarifSmu) ? { keterangan: 'harga minimum SMU berlaku' } : {}),
+    },
+  ];
+  if (manual !== null) {
+    rincian.push({
+      kode: 'PJKP2U_CIS',
+      label: 'PJKP2U/CIS',
+      basis_kg: teks(manual, 3),
+      tarif_pokok_per_kg: teks(tarifPjkp2u),
+      tarif_jual_per_kg: teks(0n),
+      nilai_pokok: teks(kali(manual, tarifPjkp2u)),
+      nilai_jual: teks(0n),
+      ...(tarifPjkp2u === 0n ? { keterangan: 'tarif pokok PJKP2U/CIS belum diisi' } : {}),
+    });
+  }
+  const jualJaster = t.jasa ? kali(berat, desimal(t.jasa.jualPerKg)) : 0n;
+  if (tarifJaster > 0n || jualJaster > 0n) {
+    const basisJaster = manual ?? berat;
+    rincian.push({
+      kode: 'JASTER',
+      label: 'Jaster',
+      basis_kg: teks(basisJaster, 3),
+      tarif_pokok_per_kg: teks(tarifJaster),
+      tarif_jual_per_kg: teks(t.jasa ? desimal(t.jasa.jualPerKg) : 0n),
+      nilai_pokok: teks(kali(basisJaster, tarifJaster)),
+      nilai_jual: teks(jualJaster),
+      ...(manual !== null && t.jasa
+        ? { keterangan: `nilai pokok basis PJKP2U/CIS manual; nilai jual basis berat dikenakan ${teks(berat, 3)} kg` }
+        : manual === null && !t.jasa
+          ? { keterangan: 'pokok Jaster belum dicatat sebagai biaya tanpa isian PJKP2U/CIS manual' }
+          : {}),
+    });
+  }
+  if (t.handling && (desimal(t.handling.jual) > 0n || desimal(t.handling.pokok) > 0n)) {
+    rincian.push({
+      kode: 'HANDLING',
+      label: 'Handling',
+      basis_kg: teks(berat, 3),
+      tarif_pokok_per_kg: teks(desimal(t.handling.pokok)),
+      tarif_jual_per_kg: teks(desimal(t.handling.jual)),
+      nilai_pokok: teks(kali(berat, desimal(t.handling.pokok))),
+      nilai_jual: teks(kali(berat, desimal(t.handling.jual))),
+    });
+  }
+  if (desimal(tarifRa) > 0n) {
+    rincian.push({
+      kode: 'JASPER_RA',
+      label: 'Jasper/RA',
+      basis_kg: teks(berat, 3),
+      tarif_pokok_per_kg: teks(0n),
+      tarif_jual_per_kg: teks(desimal(tarifRa)),
+      nilai_pokok: teks(0n),
+      nilai_jual: teks(kali(berat, desimal(tarifRa))),
+      keterangan: 'tarif RA; Jasper belum ada tarif tersendiri',
+    });
+  }
+
   return {
     barang: barang.map((x) => ({ kg_per_koli: teks(x.perKoli, 3), jumlah_kg: teks(x.jumlahKg, 3) })),
     total_koli: isi.barang.reduce((n, b) => n + b.koli, 0),
     total_berat_kg: teks(aktual, 3),
     berat_dikenakan_kg: teks(berat, 3),
+    pjkp2u_cis_kg: manual === null ? null : teks(manual, 3),
+    selisih_pjkp2u_cis_kg: manual === null ? null : teks(berat - manual, 3),
+    harga_minimum_smu: teks(desimal(smu.minimum)),
+    rincian_per_kg: rincian,
     tarif_per_kg: teks(tarifSmu),
     surcharge_persen: teks(surchargePersen),
     surcharge_wh_persen: teks(persenWh),

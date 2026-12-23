@@ -313,6 +313,87 @@ describe('TT Outgoing', () => {
   });
 });
 
+
+describe('PJKP2U/CIS manual TT Outgoing', () => {
+  const lembarPjkp2u = (o: Partial<LembarOutgoing> = {}) =>
+    lembar({
+      beratMinimKg: '10',
+      smu: [{ jual: '7000', pokok: '6000', minimum: '50000' }],
+      handling: { jual: '300', pokok: '200' },
+      jasa: { jualPerKg: '1000', jualAdmin: '5000', pokokPerKg: '388.50', pokokAdmin: '2000' },
+      ra: { general: '700', heavyBatasKg: NOL, heavy: NOL, specific: null },
+      pjkp2uPokokPerKg: '541',
+      jasterPokokPerKg: '388.50',
+      ...o,
+    });
+  const isiPjkp2u = (o: Partial<IsianOutgoing> = {}) => isian({ barang: [koli(1, '5')], ...o });
+
+  test('manual terisi: pokok PJKP2U & Jaster basis manual, jual Jasa tetap basis berat, tagihan tidak berubah', () => {
+    const h = hitungOutgoing(lembarPjkp2u(), isiPjkp2u({ pjkp2uCisKg: '5' }));
+    assert.equal(h.berat_dikenakan_kg, '10.000');
+    assert.equal(h.pjkp2u_cis_kg, '5.000');
+    assert.equal(h.selisih_pjkp2u_cis_kg, '5.000');
+    assert.equal(h.harga_minimum_smu, '50000.0000');
+    assert.deepEqual(baris(h, 'PJKP2U'), {
+      komponen: 'PJKP2U', qty: '5.000', tarif: '541.0000', nilai_pokok: '2705.0000', nilai_jual: '0.0000',
+    });
+    // qty JASA = basis pokok (manual), tarif = tarif pokok Jaster; nilai jual tetap 10 kg x 1000.
+    assert.deepEqual(baris(h, 'JASA'), {
+      komponen: 'JASA', qty: '5.000', tarif: '388.5000', nilai_pokok: '1942.5000', nilai_jual: '10000.0000',
+    });
+    assert.equal(jual(h, 'DOK_JASA'), '5000.0000');
+    const kosong = hitungOutgoing(lembarPjkp2u(), isiPjkp2u());
+    assert.equal(h.sub_total, kosong.sub_total);
+    assert.equal(h.grand_total, kosong.grand_total);
+    assert.deepEqual(h.rincian_per_kg.map((r) => r.kode), ['SMU', 'PJKP2U_CIS', 'JASTER', 'HANDLING', 'JASPER_RA']);
+    const rincian = Object.fromEntries(h.rincian_per_kg.map((r) => [r.kode, r]));
+    assert.equal(rincian.PJKP2U_CIS.basis_kg, '5.000');
+    assert.equal(rincian.PJKP2U_CIS.nilai_pokok, '2705.0000');
+    assert.equal(rincian.JASTER.basis_kg, '5.000');
+    assert.equal(rincian.JASTER.nilai_pokok, '1942.5000');
+    assert.equal(rincian.JASTER.nilai_jual, '10000.0000');
+    assert.match(rincian.JASTER.keterangan ?? '', /nilai jual basis berat dikenakan 10\.000 kg/);
+    assert.equal(rincian.JASPER_RA.label, 'Jasper/RA');
+    assert.equal(rincian.JASPER_RA.basis_kg, '10.000');
+    assert.equal(rincian.JASPER_RA.keterangan, 'tarif RA; Jasper belum ada tarif tersendiri');
+  });
+
+  test('manual kosong: perilaku lama persis, tanpa baris PJKP2U, pokok Jasa basis berat', () => {
+    const h = hitungOutgoing(lembarPjkp2u(), isiPjkp2u());
+    assert.equal(h.pjkp2u_cis_kg, null);
+    assert.equal(h.selisih_pjkp2u_cis_kg, null);
+    assert.equal(baris(h, 'PJKP2U'), undefined);
+    assert.equal(baris(h, 'JASA')?.qty, '10.000');
+    assert.equal(pokok(h, 'JASA'), '3885.0000');
+    assert.equal(jual(h, 'JASA'), '10000.0000');
+    assert.deepEqual(h.rincian_per_kg.map((r) => r.kode), ['SMU', 'JASTER', 'HANDLING', 'JASPER_RA']);
+    assert.equal(h.rincian_per_kg.find((r) => r.kode === 'JASTER')?.basis_kg, '10.000');
+  });
+
+  test('manual lebih besar dari CHW diterima, selisih negatif', () => {
+    const h = hitungOutgoing(lembarPjkp2u(), isiPjkp2u({ pjkp2uCisKg: '12' }));
+    assert.equal(h.selisih_pjkp2u_cis_kg, '-2.000');
+    assert.equal(pokok(h, 'PJKP2U'), '6492.0000');
+    assert.equal(pokok(h, 'JASA'), '4662.0000');
+    assert.equal(jual(h, 'JASA'), '10000.0000');
+  });
+
+  test('tanpa jasa khusus: manual terisi mencatat pokok Jaster dari tarif warehouse, jual 0', () => {
+    const h = hitungOutgoing(lembarPjkp2u({ jasa: null }), isiPjkp2u({ pjkp2uCisKg: '5' }));
+    assert.deepEqual(baris(h, 'JASA'), {
+      komponen: 'JASA', qty: '5.000', tarif: '388.5000', nilai_pokok: '1942.5000', nilai_jual: '0.0000',
+    });
+    assert.equal(baris(h, 'DOK_JASA'), undefined);
+    const kosong = hitungOutgoing(lembarPjkp2u({ jasa: null }), isiPjkp2u());
+    assert.equal(baris(kosong, 'JASA'), undefined);
+    assert.equal(baris(kosong, 'PJKP2U'), undefined);
+    assert.match(
+      kosong.rincian_per_kg.find((r) => r.kode === 'JASTER')?.keterangan ?? '',
+      /belum dicatat sebagai biaya/,
+    );
+  });
+});
+
 function lembarIn(o: Partial<LembarIncoming> = {}): LembarIncoming {
   return {
     jualAdmin: '8500',

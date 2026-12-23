@@ -155,6 +155,8 @@ describe('cari tarif Outgoing', () => {
       ra: { general: '700.0000', heavyBatasKg: '10.000', heavy: '900.0000', specific: '788.1000' },
       handling: { jual: '350.0000', pokok: '200.0000' },
       jasa: { jualPerKg: '2484.5000', jualAdmin: '15000.0000', pokokPerKg: '388.5000', pokokAdmin: '5000.0000' },
+      pjkp2uPokokPerKg: '0.0000',
+      jasterPokokPerKg: '388.5000',
       surchargeWh: { persen: '25.0000', jualUmumPerKg: '1000.0000' },
       ppnKategori: 'UMUM',
     });

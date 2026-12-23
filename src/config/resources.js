@@ -5081,6 +5081,14 @@ module.exports = [
     "pk": false
    },
    {
+    "name": "pjkp2u_cis_kg",
+    "type": "decimal",
+    "required": false,
+    "auto": false,
+    "pk": false,
+    "nullable": true
+   },
+   {
     "name": "tarif_per_kg",
     "type": "decimal",
     "required": false,

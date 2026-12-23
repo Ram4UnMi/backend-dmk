@@ -15,7 +15,9 @@ const REF = 'SUB01/2026/2014339';
 
 function hasil(o: Partial<HasilOutgoing> = {}): HasilOutgoing {
   return {
-    barang: [], total_koli: 0, total_berat_kg: '0.000', berat_dikenakan_kg: '0.000', tarif_per_kg: '0.0000',
+    barang: [], total_koli: 0, total_berat_kg: '0.000', berat_dikenakan_kg: '0.000',
+    pjkp2u_cis_kg: null, selisih_pjkp2u_cis_kg: null, harga_minimum_smu: '0.0000', rincian_per_kg: [],
+    tarif_per_kg: '0.0000',
     surcharge_persen: '0.0000', surcharge_wh_persen: '0.0000', biaya: [],
     sub_total: '0.0000', diskon: '0.0000', ppn_persen: '0.0000', ppn: '0.0000', pph_jasa: '0.0000', grand_total: '0.0000',
     ...o,
@@ -55,7 +57,7 @@ describe('rencana jurnal TT Outgoing', () => {
       biaya: [
         pokok('SMU', '500'), pokok('SURCHARGE', '250'), pokok('DOK', '100'), pokok('PPN_SMU', '50'),
         pokok('OHC', '30'), pokok('IHC', '20'), pokok('PREMI', '10'), pokok('DOK_JASA', '5'), pokok('RA', '0'),
-        pokok('HANDLING', '7'),
+        pokok('HANDLING', '7'), pokok('PJKP2U', '3'),
       ],
     });
     assert.deepEqual(seimbang(rencanaJurnalOutgoing(h, { beliDariVendor: false })), [
@@ -63,12 +65,12 @@ describe('rencana jurnal TT Outgoing', () => {
       { kunci: 'BEBAN_OHC', debit: '30.0000' },
       { kunci: 'BEBAN_IHC', debit: '20.0000' },
       { kunci: 'BEBAN_PREMI_MASKAPAI', debit: '10.0000' },
-      { kunci: 'BEBAN_WAREHOUSE', debit: '12.0000' },
+      { kunci: 'BEBAN_WAREHOUSE', debit: '15.0000' },
       { kunci: 'HUTANG_SMU', kredit: '810.0000' },
       { kunci: 'HUTANG_SMU_DOKUMEN', kredit: '100.0000' },
       { kunci: 'HUTANG_PPN_SMU', kredit: '50.0000' },
       { kunci: 'HUTANG_WH_DOKUMEN', kredit: '5.0000' },
-      { kunci: 'HUTANG_WAREHOUSE', kredit: '7.0000' },
+      { kunci: 'HUTANG_WAREHOUSE', kredit: '10.0000' },
     ]);
   });
 

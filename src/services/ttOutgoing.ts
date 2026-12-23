@@ -205,6 +205,8 @@ async function siapkan(conn: Conn, body: unknown, akses: number[]) {
     pokok: desimalIsi(x.pokok, `manual.${i}.pokok`),
   }));
   const diskon = desimalIsi(b.diskon, 'diskon');
+  // Kosong = null (perilaku lama), bukan '0'; terisi divalidasi >= 0 oleh desimalIsi.
+  const pjkp2uCisKg = kosong(b.pjkp2u_cis_kg) ? null : desimalIsi(b.pjkp2u_cis_kg, 'pjkp2u_cis_kg');
   const potongPph = benar(b.is_pph_dipotong);
 
   await cekRujukan('tt_outgoing', kepala, akses);
@@ -228,6 +230,7 @@ async function siapkan(conn: Conn, body: unknown, akses: number[]) {
     manual,
     diskon,
     potongPph,
+    pjkp2uCisKg,
   });
   if (hasil.grand_total.startsWith('-')) throw salah('diskon', 'melebihi sub total');
   return { kepala, barang, hasil, tanggal, potongPph, beliDariVendor };
@@ -270,6 +273,7 @@ export function simpanTtOutgoing(body: unknown, akses: number[], ctx: AuditCtx) 
       total_koli: hasil.total_koli,
       total_berat_kg: hasil.total_berat_kg,
       berat_dikenakan_kg: hasil.berat_dikenakan_kg,
+      pjkp2u_cis_kg: hasil.pjkp2u_cis_kg,
       tarif_per_kg: hasil.tarif_per_kg,
       surcharge_persen: hasil.surcharge_persen,
       surcharge_wh_persen: hasil.surcharge_wh_persen,
